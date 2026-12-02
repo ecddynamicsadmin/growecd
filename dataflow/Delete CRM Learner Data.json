@@ -1,0 +1,95 @@
+{
+	"name": "Delete CRM Learner Data",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Parquet_Learner_Data_All",
+						"type": "DatasetReference"
+					},
+					"name": "ParquetLearnerData"
+				},
+				{
+					"dataset": {
+						"referenceName": "CRM_Learner_Data",
+						"type": "DatasetReference"
+					},
+					"name": "CRMLeanerData"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "CRM_Learner_Data",
+						"type": "DatasetReference"
+					},
+					"name": "DeleteLearnerData"
+				}
+			],
+			"transformations": [
+				{
+					"name": "Delete"
+				},
+				{
+					"name": "joinCentreId"
+				},
+				{
+					"name": "selectColumns"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          cog_centreid as integer,",
+				"          cog_name as string,",
+				"          cog_learners0to2 as decimal(38,18),",
+				"          cog_learners2to5 as decimal(38,18),",
+				"          cog_learners6to9 as decimal(38,18),",
+				"          cog_learners9plus as decimal(38,18),",
+				"          cog_learnerstotal as decimal(38,18)",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false,",
+				"     format: 'parquet') ~> ParquetLearnerData",
+				"source(output(",
+				"          {@odata.etag} as string,",
+				"          cog_account as string,",
+				"          cog_centreid as integer,",
+				"          cog_learnerdataid as string,",
+				"          cog_name as string,",
+				"          statecode as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLeanerData",
+				"joinCentreId alterRow(deleteIf(true())) ~> Delete",
+				"selectColumns, CRMLeanerData join(selectColumns@cog_centreid == CRMLeanerData@cog_centreid,",
+				"     joinType:'right',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinCentreId",
+				"ParquetLearnerData select(mapColumn(",
+				"          cog_centreid,",
+				"          cog_name",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> selectColumns",
+				"Delete sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     deletable:true,",
+				"     insertable:false,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     saveOrder: 1,",
+				"     mapColumn(",
+				"          cog_learnerdataid",
+				"     ),",
+				"     partitionBy('roundRobin', 10)) ~> DeleteLearnerData"
+			]
+		}
+	}
+}
