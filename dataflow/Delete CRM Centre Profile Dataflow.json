@@ -1,0 +1,98 @@
+{
+	"name": "Delete CRM Centre Profile Dataflow",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Parquet_Centre_Profiles_Filtered",
+						"type": "DatasetReference"
+					},
+					"name": "ParquetCentreProfiles"
+				},
+				{
+					"dataset": {
+						"referenceName": "CRM_Contacts",
+						"type": "DatasetReference"
+					},
+					"name": "CRMCentreProfiles"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "CRM_Contacts",
+						"type": "DatasetReference"
+					},
+					"name": "DeleteCRMCentreProfiles"
+				}
+			],
+			"transformations": [
+				{
+					"name": "DoesntExistinParquet"
+				},
+				{
+					"name": "Delete"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          mobilephone as string,",
+				"          emailaddress1 as string,",
+				"          firstname as string,",
+				"          lastname as string,",
+				"          birthdate as timestamp,",
+				"          cog_gendercode as byte,",
+				"          cog_racecode as byte,",
+				"          cog_raceother as string,",
+				"          address1_city as string,",
+				"          address1_line1 as string,",
+				"          cog_countryid as string,",
+				"          cog_region as string,",
+				"          cog_giraffeprofileid as integer,",
+				"          cog_centreid as integer,",
+				"          cog_rolecode as byte,",
+				"          cog_startdate as timestamp,",
+				"          cog_childprotectionclearancecode as byte,",
+				"          cog_employmenttypecode as byte,",
+				"          cog_highestqualificationcode as byte,",
+				"          cog_workhourstotal as integer,",
+				"          cog_giraffeupdatedon as timestamp,",
+				"          overriddencreatedon as timestamp,",
+				"          cog_applicationuser as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false,",
+				"     format: 'parquet') ~> ParquetCentreProfiles",
+				"source(output(",
+				"          {@odata.etag} as string,",
+				"          cog_applicationuser as string,",
+				"          cog_giraffeprofileid as integer,",
+				"          contactid as string,",
+				"          fullname as string,",
+				"          statecode as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     query: '<fetch>\\n     <entity name=\"contact\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"fullname\"/>\\n          <order attribute=\"fullname\" descending=\"false\"/>\\n          <attribute name=\"contactid\"/>\\n          <attribute name=\"cog_applicationuser\"/>\\n          <attribute name=\"cog_giraffeprofileid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeprofileid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentreProfiles",
+				"CRMCentreProfiles, ParquetCentreProfiles exists(CRMCentreProfiles@cog_giraffeprofileid == ParquetCentreProfiles@cog_giraffeprofileid,",
+				"     negate:true,",
+				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+				"Delete sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     deletable:true,",
+				"     insertable:false,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     mapColumn(",
+				"          contactid",
+				"     )) ~> DeleteCRMCentreProfiles"
+			]
+		}
+	}
+}
