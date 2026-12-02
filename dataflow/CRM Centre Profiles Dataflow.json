@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Centre_Profiles_Filtered",
+						"referenceName": "Parquet_Centre_Profiles_All",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetCentreProfiles"
@@ -27,9 +27,15 @@
 				},
 				{
 					"name": "DerivedColumns"
+				},
+				{
+					"name": "filterUpdatedAt"
 				}
 			],
 			"scriptLines": [
+				"parameters{",
+				"     WatermarkDate as string ('2026-04-05 16:45:28')",
+				"}",
 				"source(output(",
 				"          mobilephone as string,",
 				"          emailaddress1 as string,",
@@ -59,7 +65,7 @@
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> ParquetCentreProfiles",
-				"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+				"filterUpdatedAt alterRow(upsertIf(true())) ~> Upsert",
 				"ParquetCentreProfiles derive({cog_CountryId@odata.bind} = iif(\r",
 				"    isNull(cog_countryid),\r",
 				"    toString(null()),\r",
@@ -96,6 +102,7 @@
 				"  left(trim(toString(cog_raceother)), 255)\r",
 				"),",
 				"          birthdate = toString(toDate(birthdate), 'yyyy-MM-dd')) ~> DerivedColumns",
+				"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedAt",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
