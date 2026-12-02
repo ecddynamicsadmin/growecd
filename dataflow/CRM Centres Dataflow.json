@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Centres_Filtered",
+						"referenceName": "Parquet_Centres_All",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetCentres"
@@ -46,9 +46,15 @@
 				},
 				{
 					"name": "selectBranchRegionCode"
+				},
+				{
+					"name": "filterUpdatedAt"
 				}
 			],
 			"scriptLines": [
+				"parameters{",
+				"     WatermarkDate as string ('2026-04-05 16:45:28')",
+				"}",
 				"source(output(",
 				"          cog_centreid as integer,",
 				"          name as string,",
@@ -143,7 +149,7 @@
 				"  toString(null()),\r",
 				"  left(trim(toString(cog_propertytypecode)), 255)\r",
 				")) ~> DerivedColumns",
-				"DerivedColumns derive({cog_CustomerSegment@odata.bind} = iif(    isNull(cog_programme),    toString(null()),    concat(\"/cog_customersegments(cog_giraffeid=\",toString(cog_programme),\")\"))) ~> derivedCustomerSegment",
+				"filterUpdatedAt derive({cog_CustomerSegment@odata.bind} = iif(    isNull(cog_programme),    toString(null()),    concat(\"/cog_customersegments(cog_giraffeid=\",toString(cog_programme),\")\"))) ~> derivedCustomerSegment",
 				"derivedCustomerSegment, CRMRegions join(cog_region == cog_regioncode,",
 				"     joinType:'left',",
 				"     matchType:'exact',",
@@ -156,6 +162,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectBranchRegionCode",
+				"DerivedColumns filter(cog_giraffeupdatedon <= $WatermarkDate) ~> filterUpdatedAt",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
