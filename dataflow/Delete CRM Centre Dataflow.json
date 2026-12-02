@@ -25,7 +25,7 @@
 						"referenceName": "CRM_Centres",
 						"type": "DatasetReference"
 					},
-					"name": "SinkContacts"
+					"name": "DeleteCentres"
 				}
 			],
 			"transformations": [
@@ -91,11 +91,10 @@
 				"     skipDuplicateMapOutputs: true) ~> selectColumns",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     deletable:false,",
+				"     deletable:true,",
 				"     insertable:false,",
 				"     updateable:false,",
-				"     upsertable:true,",
-				"     alternateKeyName: 'cog_giraffeprofileid',",
+				"     upsertable:false,",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
 				"     saveOrder: 1,",
@@ -104,7 +103,7 @@
 				"          cog_centreid = CRMCentres@cog_centreid,",
 				"          name = CRMCentres@name",
 				"     ),",
-				"     partitionBy('roundRobin', 10)) ~> SinkContacts"
+				"     partitionBy('roundRobin', 10)) ~> DeleteCentres"
 			]
 		}
 	}
