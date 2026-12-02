@@ -22,7 +22,7 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "CRM_Contacts",
+						"referenceName": "CRM_Centres",
 						"type": "DatasetReference"
 					},
 					"name": "SinkContacts"
@@ -37,9 +37,6 @@
 				},
 				{
 					"name": "selectColumns"
-				},
-				{
-					"name": "derivedcoggiraffeprofileid"
 				}
 			],
 			"scriptLines": [
@@ -80,7 +77,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
-				"derivedcoggiraffeprofileid alterRow(deleteIf(true())) ~> Delete",
+				"joinCentreId alterRow(deleteIf(true())) ~> Delete",
 				"selectColumns, CRMCentres join(selectColumns@cog_centreid == CRMCentres@cog_centreid,",
 				"     joinType:'right',",
 				"     matchType:'exact',",
@@ -92,7 +89,6 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectColumns",
-				"joinCentreId derive(cog_giraffeprofileid = CRMCentres@cog_centreid) ~> derivedcoggiraffeprofileid",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
@@ -104,29 +100,9 @@
 				"     skipDuplicateMapOutputs: true,",
 				"     saveOrder: 1,",
 				"     mapColumn(",
-				"          mobilephone,",
-				"          emailaddress1,",
-				"          firstname,",
-				"          lastname,",
-				"          birthdate,",
-				"          cog_gendercode,",
-				"          cog_racecode,",
-				"          cog_raceother,",
-				"          address1_city,",
-				"          address1_line1,",
-				"          cog_giraffeprofileid,",
-				"          cog_rolecode,",
-				"          cog_startdate,",
-				"          cog_childprotectionclearancecode,",
-				"          cog_employmenttypecode,",
-				"          cog_highestqualificationcode,",
-				"          cog_workhourstotal,",
-				"          cog_giraffeupdatedon,",
-				"          overriddencreatedon,",
-				"          {cog_CountryId@odata.bind},",
-				"          {cog_Region@odata.bind},",
-				"          {cog_ApplicationUser@odata.bind},",
-				"          {parentcustomerid_account@odata.bind}",
+				"          accountid,",
+				"          cog_centreid = CRMCentres@cog_centreid,",
+				"          name = CRMCentres@name",
 				"     ),",
 				"     partitionBy('roundRobin', 10)) ~> SinkContacts"
 			]
