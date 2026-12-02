@@ -25,18 +25,15 @@
 						"referenceName": "CRM_Centres",
 						"type": "DatasetReference"
 					},
-					"name": "DeleteCentres"
+					"name": "DeleteCentres1"
 				}
 			],
 			"transformations": [
 				{
+					"name": "DoesntExistinParquet"
+				},
+				{
 					"name": "Delete"
-				},
-				{
-					"name": "joinCentreId"
-				},
-				{
-					"name": "selectColumns"
 				}
 			],
 			"scriptLines": [
@@ -77,33 +74,21 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
-				"joinCentreId alterRow(deleteIf(true())) ~> Delete",
-				"selectColumns, CRMCentres join(selectColumns@cog_centreid == CRMCentres@cog_centreid,",
-				"     joinType:'right',",
-				"     matchType:'exact',",
-				"     ignoreSpaces: false,",
-				"     broadcast: 'auto')~> joinCentreId",
-				"ParquetCentre select(mapColumn(",
-				"          cog_centreid,",
-				"          name",
-				"     ),",
-				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> selectColumns",
+				"CRMCentres, ParquetCentre exists(CRMCentres@cog_centreid == ParquetCentre@cog_centreid,",
+				"     negate:true,",
+				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     deletable:true,",
-				"     insertable:false,",
+				"     deletable:false,",
+				"     insertable:true,",
 				"     updateable:false,",
 				"     upsertable:false,",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     saveOrder: 1,",
 				"     mapColumn(",
-				"          accountid,",
-				"          cog_centreid = CRMCentres@cog_centreid,",
-				"          name = CRMCentres@name",
-				"     ),",
-				"     partitionBy('roundRobin', 10)) ~> DeleteCentres"
+				"          accountid",
+				"     )) ~> DeleteCentres1"
 			]
 		}
 	}
