@@ -10,6 +10,13 @@
 						"type": "DatasetReference"
 					},
 					"name": "ParquetLearnerData"
+				},
+				{
+					"dataset": {
+						"referenceName": "CRM_Learner_Data",
+						"type": "DatasetReference"
+					},
+					"name": "CRMLearnerData"
 				}
 			],
 			"sinks": [
@@ -26,7 +33,10 @@
 					"name": "Upsert"
 				},
 				{
-					"name": "DerivedColumns"
+					"name": "SelectColumns"
+				},
+				{
+					"name": "joinCentreId"
 				}
 			],
 			"scriptLines": [
@@ -43,18 +53,21 @@
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> ParquetLearnerData",
-				"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
-				"ParquetLearnerData derive({cog_Account@odata.bind} = iif(\r",
-				"  isNull(cog_centreid),\r",
-				"  toString(null()),\r",
-				"  concat('/accounts(cog_centreid=', toString(toInteger(cog_centreid)), ')')\r",
-				"),",
-				"          overriddencreatedon = toString(currentUTC(), \"yyyy-MM-dd'T'HH:mm:ss'Z'\"),",
-				"          cog_learners0to2 = toInteger(cog_learners0to2),",
-				"          cog_learners2to5 = toInteger(cog_learners2to5),",
-				"          cog_learners6to9 = toInteger(cog_learners6to9),",
-				"          cog_learners9plus = toInteger(cog_learners9plus),",
-				"          cog_learnerstotal = toInteger(cog_learnerstotal)) ~> DerivedColumns",
+				"source(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLearnerData",
+				"joinCentreId alterRow(upsertIf(true())) ~> Upsert",
+				"ParquetLearnerData select(mapColumn(",
+				"          cog_centreid,",
+				"          cog_name",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> SelectColumns",
+				"SelectColumns join(cog_centreid == ERROR_FUNCTION(''),",
+				"     joinType:'right',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinCentreId",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
