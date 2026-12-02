@@ -16,7 +16,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"dataflow": {
-						"referenceName": "Delete CRM Centre Dataflow",
+						"referenceName": "Delete CRM Centre Profile Dataflow",
 						"type": "DataFlowReference"
 					},
 					"integrationRuntime": {
