@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Training_Event_Master",
+						"referenceName": "Parquet_Training_Event_Master_All",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetTrainingEventMAster"

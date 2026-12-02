@@ -147,7 +147,7 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "Parquet_Training_Events",
+						"referenceName": "Parquet_Training_Events_All",
 						"type": "DatasetReference"
 					}
 				]

@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Centre_Profiles",
+						"referenceName": "Parquet_Centre_Profiles_Filtered",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetCentreProfiles"

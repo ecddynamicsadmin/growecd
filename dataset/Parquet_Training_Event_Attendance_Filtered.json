@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Training_Event_Attendance",
+	"name": "Parquet_Training_Event_Attendance_Filtered",
 	"properties": {
 		"description": "Centre Profiles in the Dataverse",
 		"linkedServiceName": {

@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Countries",
+	"name": "Parquet_Countries_All",
 	"properties": {
 		"description": "Countries from Giraffe",
 		"linkedServiceName": {

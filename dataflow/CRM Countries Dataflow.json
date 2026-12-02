@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Countries",
+						"referenceName": "Parquet_Countries_All",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetCountries"

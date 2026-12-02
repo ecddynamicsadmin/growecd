@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_app_users",
+						"referenceName": "Parquet_app_users_filtered",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetAppUser"

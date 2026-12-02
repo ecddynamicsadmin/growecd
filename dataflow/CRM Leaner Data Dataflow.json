@@ -6,7 +6,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "Parquet_Learner_Data",
+						"referenceName": "Parquet_Learner_Data_All",
 						"type": "DatasetReference"
 					},
 					"name": "ParquetLearnerData"

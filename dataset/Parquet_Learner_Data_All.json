@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Learner_Data",
+	"name": "Parquet_Learner_Data_All",
 	"properties": {
 		"description": "Accounts in the Dataverse",
 		"linkedServiceName": {

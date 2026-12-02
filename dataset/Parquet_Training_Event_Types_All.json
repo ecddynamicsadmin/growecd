@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Training_Event_Types",
+	"name": "Parquet_Training_Event_Types_All",
 	"properties": {
 		"description": "Centre Profiles in the Dataverse",
 		"linkedServiceName": {

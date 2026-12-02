@@ -84,7 +84,7 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "Parquet_Regions",
+						"referenceName": "Parquet_Regions_All",
 						"type": "DatasetReference"
 					}
 				]

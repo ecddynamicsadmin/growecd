@@ -255,7 +255,7 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "Parquet_Training_Event_Attendance",
+						"referenceName": "Parquet_Training_Event_Attendance_Filtered",
 						"type": "DatasetReference"
 					}
 				]

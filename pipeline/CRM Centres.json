@@ -303,7 +303,7 @@
 				],
 				"outputs": [
 					{
-						"referenceName": "Parquet_Centres",
+						"referenceName": "Parquet_Centres_Filtered",
 						"type": "DatasetReference"
 					}
 				]

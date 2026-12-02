@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Centres",
+	"name": "Parquet_Centres_Filtered",
 	"properties": {
 		"description": "Accounts in the Dataverse",
 		"linkedServiceName": {

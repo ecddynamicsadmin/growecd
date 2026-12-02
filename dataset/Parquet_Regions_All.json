@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_Regions",
+	"name": "Parquet_Regions_All",
 	"properties": {
 		"description": "Regions from Giraffe",
 		"linkedServiceName": {
