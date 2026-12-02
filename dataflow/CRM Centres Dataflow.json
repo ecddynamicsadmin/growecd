@@ -162,7 +162,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectBranchRegionCode",
-				"DerivedColumns filter(cog_giraffeupdatedon <= $WatermarkDate) ~> filterUpdatedAt",
+				"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedAt",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
