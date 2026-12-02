@@ -13,29 +13,6 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/School Income')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "WranglingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"name": "p_schoolincome_s",
-							"script": "source(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: false,\n\tformat: 'parquet') ~> p_schoolincome_s",
-							"dataset": {
-								"referenceName": "p_schoolincome_s",
-								"type": "DatasetReference"
-							}
-						}
-					],
-					"script": "section Section1;\r\nshared p_schoolincome_s = let AdfDoc = AzureStorage.DataLakeContents(\"https://growecdstorage.dfs.core.windows.net/giraffe/parquet/p_schoolincome_s.parquet\"), Parquet = Parquet.Document(AdfDoc) in Parquet;\r\nshared UserQuery = let  \n    Source = #\"p_schoolincome_s\",\n  #\"Changed column type\" = Table.TransformColumnTypes(Source, {{\"id\", Int64.Type}}),  \n  \n    #\"Added TranType\" =  \n        Table.AddColumn(  \n            #\"Changed column type\",  \n            \"tcbgrow_transtype\",  \n            each Int64.From(301220000)  \n        ),\n  #\"Changed column type 1\" = Table.TransformColumnTypes(#\"Added TranType\", {{\"tcbgrow_transtype\", Int64.Type}}),  \n\n    #\"Added custom\" = Table.TransformColumnTypes(Table.AddColumn(#\"Changed column type 1\", \"TranDescription\", each [income_type] & \"-\" & [descriptions]), {{\"TranDescription\", type text}}),\n  #\"Duplicated column\" = Table.DuplicateColumn(#\"Added custom\", \"received_on_date\", \"tcbgrow_transactiondate\"),\n\n    #\"Selected Columns\" =  \n        Table.SelectColumns(  \n            #\"Duplicated column\",  \n            {  \n                \"amount_received\",  \n                \"received_on_date\",  \n                \"TranDescription\",  \n                \"school_id\",  \n                \"id\",\n                \"tcbgrow_transtype\",\n                \"month\",  \n                \"year\",\n                \"source\",\n                \"tcbgrow_transactiondate\"  \n            }  \n        ),  \n  \n\n\n    #\"Renamed Columns\" =  \n        Table.RenameColumns(#\"Selected Columns\", {{\"amount_received\", \"tcbgrow_amount\"}, {\"received_on_date\", \"tcbgrow_asofdate\"}, {\"id\", \"tcbgrow_importincomeid\"}, {\"school_id\", \"tcbgrow_schoolid\"}, {\"month\", \"tcbgrow_month\"}, {\"source\", \"tcbgrow_source\"}, {\"TranDescription\", \"tcbgrow_description\"}, {\"tcbgrow_transtype\", \"tcbgrow_transactiontype\"}, {\"year\", \"tcbgrow_year\"}}),\r\n  #\"Changed column type 2\" = Table.TransformColumnTypes(#\"Renamed Columns\", {{\"tcbgrow_year\", type text}})  \n  \nin  \n    #\"Changed column type 2\";\r\n",
-					"documentLocale": "en-us"
-				}
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/School Learner Stats')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
@@ -1311,6 +1288,292 @@
 			"dependsOn": []
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Dataflow')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Centres_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetCentre"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Centres",
+								"type": "DatasetReference"
+							},
+							"name": "CRMCentres"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Centres",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteCRMCentres"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_centreid as integer,",
+						"          name as string,",
+						"          address1_city as string,",
+						"          address1_line1 as string,",
+						"          emailaddress1 as string,",
+						"          telephone1 as string,",
+						"          cog_centrestartdate as timestamp,",
+						"          cog_learnercapacity as integer,",
+						"          cog_classroomcount as integer,",
+						"          cog_ecdtypecode as byte,",
+						"          cog_agreementtypecode as byte,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_programme as boolean,",
+						"          cog_programmestatuscode as byte,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_propertytypecode as string,",
+						"          cog_centretypecode as string,",
+						"          cog_classtypecode as string,",
+						"          cog_operatinghours as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetCentre",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          accountid as string,",
+						"          cog_centreid as integer,",
+						"          name as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
+						"CRMCentres, ParquetCentre exists(CRMCentres@cog_centreid == ParquetCentre@cog_centreid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          accountid",
+						"     )) ~> DeleteCRMCentres"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Learner Data')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Learner_Data_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetLearnerData"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Learner_Data",
+								"type": "DatasetReference"
+							},
+							"name": "CRMLeanerData"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Learner_Data",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteLearnerData"
+						}
+					],
+					"transformations": [
+						{
+							"name": "Delete"
+						},
+						{
+							"name": "DoesntExistinParquet"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_centreid as integer,",
+						"          cog_name as string,",
+						"          cog_learners0to2 as decimal(38,18),",
+						"          cog_learners2to5 as decimal(38,18),",
+						"          cog_learners6to9 as decimal(38,18),",
+						"          cog_learners9plus as decimal(38,18),",
+						"          cog_learnerstotal as decimal(38,18)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetLearnerData",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_account as string,",
+						"          cog_centreid as integer,",
+						"          cog_learnerdataid as string,",
+						"          cog_name as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLeanerData",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"CRMLeanerData, ParquetLearnerData exists(CRMLeanerData@cog_centreid == ParquetLearnerData@cog_centreid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     saveOrder: 1,",
+						"     mapColumn(",
+						"          cog_learnerdataid",
+						"     ),",
+						"     partitionBy('roundRobin', 10)) ~> DeleteLearnerData"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Profile Dataflow')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetCentreProfiles"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Contacts",
+								"type": "DatasetReference"
+							},
+							"name": "CRMCentreProfiles"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Contacts",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteCRMCentreProfiles"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          mobilephone as string,",
+						"          emailaddress1 as string,",
+						"          firstname as string,",
+						"          lastname as string,",
+						"          birthdate as timestamp,",
+						"          cog_gendercode as byte,",
+						"          cog_racecode as byte,",
+						"          cog_raceother as string,",
+						"          address1_city as string,",
+						"          address1_line1 as string,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_giraffeprofileid as integer,",
+						"          cog_centreid as integer,",
+						"          cog_rolecode as byte,",
+						"          cog_startdate as timestamp,",
+						"          cog_childprotectionclearancecode as byte,",
+						"          cog_employmenttypecode as byte,",
+						"          cog_highestqualificationcode as byte,",
+						"          cog_workhourstotal as integer,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_applicationuser as integer",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetCentreProfiles",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_applicationuser as string,",
+						"          cog_giraffeprofileid as integer,",
+						"          contactid as string,",
+						"          fullname as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"contact\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"fullname\"/>\\n          <order attribute=\"fullname\" descending=\"false\"/>\\n          <attribute name=\"contactid\"/>\\n          <attribute name=\"cog_applicationuser\"/>\\n          <attribute name=\"cog_giraffeprofileid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeprofileid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentreProfiles",
+						"CRMCentreProfiles, ParquetCentreProfiles exists(CRMCentreProfiles@cog_giraffeprofileid == ParquetCentreProfiles@cog_giraffeprofileid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          contactid",
+						"     )) ~> DeleteCRMCentreProfiles"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/Age Groups')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -1467,586 +1730,6 @@
 						"type": "string",
 						"defaultValue": "2010-01-07 16:45:28"
 					}
-				},
-				"annotations": []
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/CRM App Users')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "App Users from Giraffe",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "MariaDBSource",
-								"query": {
-									"value": "SELECT\n    firstname                   AS firstname,\n    lastname                    AS lastname,\n    userid                      AS cog_userid,\n    last_login                  AS cog_lastlogin,\n    updated_at                  AS cog_giraffeupdatedon,\n    created_at                  AS overriddencreatedon\n\nFROM growecd.app_users\nWHERE updated_at >= '@{pipeline().parameters.WatermarkDate}'\n  AND updated_at < CURDATE()\n",
-									"type": "Expression"
-								}
-							},
-							"sink": {
-								"type": "ParquetSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "ParquetWriteSettings"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"mappings": [
-									{
-										"source": {
-											"name": "firstname",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "firstname",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "lastname",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "lastname",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_userid",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "cog_userid",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_lastlogin",
-											"type": "DateTime",
-											"physicalType": "DateTime"
-										},
-										"sink": {
-											"name": "cog_lastlogin",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_giraffeupdatedon",
-											"type": "DateTime",
-											"physicalType": "DateTime"
-										},
-										"sink": {
-											"name": "cog_giraffeupdatedon",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "overriddencreatedon",
-											"type": "DateTime",
-											"physicalType": "DateTime"
-										},
-										"sink": {
-											"name": "overriddencreatedon",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									}
-								],
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "Source_App_Users",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "Parquet_app_users",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						]
-					},
-					{
-						"name": "CRM App Users",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "App Users from Giraffe",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "CRM App User Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetAppUser": {},
-									"SinkRegions": {}
-								}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"WatermarkDate": {
-						"type": "string",
-						"defaultValue": "2026-04-05 16:45:28"
-					}
-				},
-				"folder": {
-					"name": "G2"
-				},
-				"annotations": []
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/CRM Centre Profiles')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Centre Profiles from Giraffe",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "MariaDBSource",
-								"query": {
-									"value": "SELECT\n    p.mobilenumber        AS mobilephone,\n    p.email               AS emailaddress1,\n    p.firstname           AS firstname,\n    p.lastname            AS lastname,\n    p.birthdate           AS birthdate,\n    p.gender              AS cog_gendercode,\n    p.race                AS cog_racecode,\n    p.race_text           AS cog_raceother,\n    p.city                AS address1_city,\n    p.physical_address    AS address1_line1,\n    p.countrycode         AS cog_countryid,\n    p.regioncode          AS cog_region,\n    p.profileid           AS cog_giraffeprofileid,\n    p.centreid            AS cog_centreid,\n    p.usertype            AS cog_rolecode,\n    p.start_date          AS cog_startdate,\n    p.child_protection    AS cog_childprotectionclearancecode,\n    p.employment_type     AS cog_employmenttypecode,\n    p.qualification       AS cog_highestqualificationcode,\n    p.work_hours_total    AS cog_workhourstotal,\n    p.updated_at          AS cog_giraffeupdatedon,\n    p.created_at          AS overriddencreatedon,\n    p.userid              AS cog_applicationuser\nFROM growecd.centre_profiles AS p\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = p.centreid\nWHERE p.updated_at >= '@{formatDateTime(pipeline().parameters.WatermarkDate, 'yyyy-MM-dd HH:mm:ss')}'\n  AND COALESCE(p.usertype, 0) <> 20\n  AND COALESCE(c.is_test, 0) <> 1",
-									"type": "Expression"
-								}
-							},
-							"sink": {
-								"type": "ParquetSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "ParquetWriteSettings"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"mappings": [
-									{
-										"source": {
-											"name": "mobilephone",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "mobilephone",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "emailaddress1",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "emailaddress1",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "firstname",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "firstname",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "lastname",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "lastname",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "birthdate",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "birthdate",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_gendercode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_gendercode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_racecode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_racecode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_raceother",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "cog_raceother",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "address1_city",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "address1_city",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "address1_line1",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "address1_line1",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_countryid",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "cog_countryid",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_region",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "cog_region",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_giraffeprofileid",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "cog_giraffeprofileid",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_centreid",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "cog_centreid",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_rolecode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_rolecode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_startdate",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "cog_startdate",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_childprotectionclearancecode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_childprotectionclearancecode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_employmenttypecode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_employmenttypecode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_highestqualificationcode",
-											"type": "SByte",
-											"physicalType": "Byte"
-										},
-										"sink": {
-											"name": "cog_highestqualificationcode",
-											"type": "SByte",
-											"physicalType": "INT_8"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_workhourstotal",
-											"type": "Int16",
-											"physicalType": "Int16"
-										},
-										"sink": {
-											"name": "cog_workhourstotal",
-											"type": "Int16",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_giraffeupdatedon",
-											"type": "DateTime",
-											"physicalType": "DateTime"
-										},
-										"sink": {
-											"name": "cog_giraffeupdatedon",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "overriddencreatedon",
-											"type": "DateTime",
-											"physicalType": "DateTime"
-										},
-										"sink": {
-											"name": "overriddencreatedon",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "cog_applicationuser",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "cog_applicationuser",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									}
-								],
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "Source_Centre_Profiles",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "Parquet_Centre_Profiles",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						]
-					},
-					{
-						"name": "CRM Contacts Centre Profiles",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "Centre Profiles from Giraffe",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "CRM Centre Profiles Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetCentreProfiles": {},
-									"SinkContacts": {}
-								}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Coarse"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"WatermarkDate": {
-						"type": "string",
-						"defaultValue": "2026-04-05 16:45:28"
-					}
-				},
-				"folder": {
-					"name": "G2"
 				},
 				"annotations": []
 			},

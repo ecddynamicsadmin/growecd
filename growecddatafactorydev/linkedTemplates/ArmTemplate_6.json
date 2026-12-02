@@ -13,79 +13,6 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/CRM App User Dataflow')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_app_users",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetAppUser"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Application_Users",
-								"type": "DatasetReference"
-							},
-							"name": "SinkRegions"
-						}
-					],
-					"transformations": [
-						{
-							"name": "Upsert"
-						},
-						{
-							"name": "DerivedColumns"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          cog_firstname as string,",
-						"          cog_lastname as string,",
-						"          cog_userid as integer,",
-						"          cog_lastlogin as timestamp,",
-						"          cog_giraffeupdatedon as timestamp,",
-						"          overriddencreatedon as timestamp",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetAppUser",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
-						"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname)) ~> DerivedColumns",
-						"Upsert sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:false,",
-						"     insertable:false,",
-						"     updateable:false,",
-						"     upsertable:true,",
-						"     alternateKeyName: 'cog_userid',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     saveOrder: 1,",
-						"     mapColumn(",
-						"          cog_firstname,",
-						"          cog_lastname,",
-						"          cog_userid,",
-						"          cog_lastlogin,",
-						"          cog_giraffeupdatedon,",
-						"          overriddencreatedon,",
-						"          cog_name",
-						"     ),",
-						"     partitionBy('roundRobin', 10)) ~> SinkRegions"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/CRM Centre Profiles Dataflow')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
@@ -95,7 +22,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles",
+								"referenceName": "Parquet_Centre_Profiles_Filtered",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentreProfiles"
@@ -236,7 +163,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centres",
+								"referenceName": "Parquet_Centres_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentres"
@@ -276,9 +203,15 @@
 						},
 						{
 							"name": "selectBranchRegionCode"
+						},
+						{
+							"name": "filterUpdatedAt"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          cog_centreid as integer,",
 						"          name as string,",
@@ -373,7 +306,7 @@
 						"  toString(null()),\r",
 						"  left(trim(toString(cog_propertytypecode)), 255)\r",
 						")) ~> DerivedColumns",
-						"DerivedColumns derive({cog_CustomerSegment@odata.bind} = iif(    isNull(cog_programme),    toString(null()),    concat(\"/cog_customersegments(cog_giraffeid=\",toString(cog_programme),\")\"))) ~> derivedCustomerSegment",
+						"filterUpdatedAt derive({cog_CustomerSegment@odata.bind} = iif(    isNull(cog_programme),    toString(null()),    concat(\"/cog_customersegments(cog_giraffeid=\",toString(cog_programme),\")\"))) ~> derivedCustomerSegment",
 						"derivedCustomerSegment, CRMRegions join(cog_region == cog_regioncode,",
 						"     joinType:'left',",
 						"     matchType:'exact',",
@@ -386,6 +319,7 @@
 						"     ),",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true) ~> selectBranchRegionCode",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedAt",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -439,7 +373,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Countries",
+								"referenceName": "Parquet_Countries_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCountries"
@@ -499,10 +433,17 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Learner_Data",
+								"referenceName": "Parquet_Learner_Data_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetLearnerData"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Learner_Data",
+								"type": "DatasetReference"
+							},
+							"name": "CRMLearnerData"
 						}
 					],
 					"sinks": [
@@ -516,10 +457,13 @@
 					],
 					"transformations": [
 						{
-							"name": "Upsert"
+							"name": "Delete"
 						},
 						{
-							"name": "DerivedColumns"
+							"name": "SelectColumns"
+						},
+						{
+							"name": "joinCentreId"
 						}
 					],
 					"scriptLines": [
@@ -536,38 +480,42 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetLearnerData",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
-						"ParquetLearnerData derive({cog_Account@odata.bind} = iif(\r",
-						"  isNull(cog_centreid),\r",
-						"  toString(null()),\r",
-						"  concat('/accounts(cog_centreid=', toString(toInteger(cog_centreid)), ')')\r",
-						"),",
-						"          overriddencreatedon = toString(currentUTC(), \"yyyy-MM-dd'T'HH:mm:ss'Z'\"),",
-						"          cog_learners0to2 = toInteger(cog_learners0to2),",
-						"          cog_learners2to5 = toInteger(cog_learners2to5),",
-						"          cog_learners6to9 = toInteger(cog_learners6to9),",
-						"          cog_learners9plus = toInteger(cog_learners9plus),",
-						"          cog_learnerstotal = toInteger(cog_learnerstotal)) ~> DerivedColumns",
-						"Upsert sink(allowSchemaDrift: true,",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_account as string,",
+						"          cog_centreid as integer,",
+						"          cog_learnerdataid as string,",
+						"          cog_name as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
-						"     deletable:false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLearnerData",
+						"joinCentreId alterRow(deleteIf(true())) ~> Delete",
+						"ParquetLearnerData select(mapColumn(",
+						"          cog_centreid,",
+						"          cog_name",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> SelectColumns",
+						"SelectColumns, CRMLearnerData join(SelectColumns@cog_centreid == CRMLearnerData@cog_centreid,",
+						"     joinType:'right',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> joinCentreId",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
 						"     insertable:false,",
 						"     updateable:false,",
-						"     upsertable:true,",
+						"     upsertable:false,",
 						"     alternateKeyName: 'cog_centreid',",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true,",
 						"     saveOrder: 1,",
 						"     mapColumn(",
 						"          cog_centreid,",
-						"          cog_name,",
-						"          cog_learners0to2,",
-						"          cog_learners2to5,",
-						"          cog_learners6to9,",
-						"          cog_learners9plus,",
-						"          cog_learnerstotal,",
-						"          {cog_Account@odata.bind},",
-						"          overriddencreatedon",
+						"          cog_name",
 						"     ),",
 						"     partitionBy('roundRobin', 10)) ~> SinkLearnerData"
 					]
@@ -585,7 +533,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Regions",
+								"referenceName": "Parquet_Regions_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetRegions"
@@ -655,7 +603,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Event_Attendance",
+								"referenceName": "Parquet_Training_Event_Attendance_Filtered",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEventAttendance"
@@ -764,7 +712,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Event_Master",
+								"referenceName": "Parquet_Training_Event_Master_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEventMAster"
@@ -842,7 +790,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Event_Types",
+								"referenceName": "Parquet_Training_Event_Types_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEventTypes"
@@ -910,7 +858,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Events",
+								"referenceName": "Parquet_Training_Events_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEvents"
@@ -1866,6 +1814,29 @@
 						"          tcbgrow_transactiontype",
 						"     )) ~> sink1"
 					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/School Income')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "WranglingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"name": "p_schoolincome_s",
+							"script": "source(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: false,\n\tformat: 'parquet') ~> p_schoolincome_s",
+							"dataset": {
+								"referenceName": "p_schoolincome_s",
+								"type": "DatasetReference"
+							}
+						}
+					],
+					"script": "section Section1;\r\nshared p_schoolincome_s = let AdfDoc = AzureStorage.DataLakeContents(\"https://growecdstorage.dfs.core.windows.net/giraffe/parquet/p_schoolincome_s.parquet\"), Parquet = Parquet.Document(AdfDoc) in Parquet;\r\nshared UserQuery = let  \n    Source = #\"p_schoolincome_s\",\n  #\"Changed column type\" = Table.TransformColumnTypes(Source, {{\"id\", Int64.Type}}),  \n  \n    #\"Added TranType\" =  \n        Table.AddColumn(  \n            #\"Changed column type\",  \n            \"tcbgrow_transtype\",  \n            each Int64.From(301220000)  \n        ),\n  #\"Changed column type 1\" = Table.TransformColumnTypes(#\"Added TranType\", {{\"tcbgrow_transtype\", Int64.Type}}),  \n\n    #\"Added custom\" = Table.TransformColumnTypes(Table.AddColumn(#\"Changed column type 1\", \"TranDescription\", each [income_type] & \"-\" & [descriptions]), {{\"TranDescription\", type text}}),\n  #\"Duplicated column\" = Table.DuplicateColumn(#\"Added custom\", \"received_on_date\", \"tcbgrow_transactiondate\"),\n\n    #\"Selected Columns\" =  \n        Table.SelectColumns(  \n            #\"Duplicated column\",  \n            {  \n                \"amount_received\",  \n                \"received_on_date\",  \n                \"TranDescription\",  \n                \"school_id\",  \n                \"id\",\n                \"tcbgrow_transtype\",\n                \"month\",  \n                \"year\",\n                \"source\",\n                \"tcbgrow_transactiondate\"  \n            }  \n        ),  \n  \n\n\n    #\"Renamed Columns\" =  \n        Table.RenameColumns(#\"Selected Columns\", {{\"amount_received\", \"tcbgrow_amount\"}, {\"received_on_date\", \"tcbgrow_asofdate\"}, {\"id\", \"tcbgrow_importincomeid\"}, {\"school_id\", \"tcbgrow_schoolid\"}, {\"month\", \"tcbgrow_month\"}, {\"source\", \"tcbgrow_source\"}, {\"TranDescription\", \"tcbgrow_description\"}, {\"tcbgrow_transtype\", \"tcbgrow_transactiontype\"}, {\"year\", \"tcbgrow_year\"}}),\r\n  #\"Changed column type 2\" = Table.TransformColumnTypes(#\"Renamed Columns\", {{\"tcbgrow_year\", type text}})  \n  \nin  \n    #\"Changed column type 2\";\r\n",
+					"documentLocale": "en-us"
 				}
 			},
 			"dependsOn": []

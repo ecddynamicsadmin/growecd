@@ -13,50 +13,6 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/p_schoolstaffattendancestats_d')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "AzureDataLakeStorage1",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "Parquet"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"fileName": "p_schoolstaffattendancestats_d.parquet",
-						"folderPath": "parquet",
-						"fileSystem": "giraffe"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "tcbgrow_schoolid",
-						"type": "INT64"
-					},
-					{
-						"name": "tcbgrow_dayattended",
-						"type": "DATE"
-					},
-					{
-						"name": "tcbgrow_noofstaffattended",
-						"type": "INT64"
-					},
-					{
-						"name": "tcbgrow_statsday",
-						"type": "UTF8"
-					}
-				]
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/p_schoolstaffattendancestats_s')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -1386,6 +1342,79 @@
 						"          tcbgrow_fees,",
 						"          {tcbgrow_School@odata.bind}",
 						"     )) ~> sink1"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/CRM App User Dataflow')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_app_users_filtered",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetAppUser"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Application_Users",
+								"type": "DatasetReference"
+							},
+							"name": "SinkRegions"
+						}
+					],
+					"transformations": [
+						{
+							"name": "Upsert"
+						},
+						{
+							"name": "DerivedColumns"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_firstname as string,",
+						"          cog_lastname as string,",
+						"          cog_userid as integer,",
+						"          cog_lastlogin as timestamp,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetAppUser",
+						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+						"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname)) ~> DerivedColumns",
+						"Upsert sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:false,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:true,",
+						"     alternateKeyName: 'cog_userid',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     saveOrder: 1,",
+						"     mapColumn(",
+						"          cog_firstname,",
+						"          cog_lastname,",
+						"          cog_userid,",
+						"          cog_lastlogin,",
+						"          cog_giraffeupdatedon,",
+						"          overriddencreatedon,",
+						"          cog_name",
+						"     ),",
+						"     partitionBy('roundRobin', 10)) ~> SinkRegions"
 					]
 				}
 			},

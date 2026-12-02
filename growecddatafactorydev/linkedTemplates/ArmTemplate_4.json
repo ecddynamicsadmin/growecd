@@ -13,94 +13,6 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/p_schoolexpenses_s')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "AzureDataLakeStorage1",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "Parquet"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"fileName": "p_schoolexpenses_s.parquet",
-						"folderPath": "parquet",
-						"fileSystem": "giraffe"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "fin_code",
-						"type": "UTF8"
-					},
-					{
-						"name": "school",
-						"type": "UTF8"
-					},
-					{
-						"name": "school_id",
-						"type": "INT64"
-					},
-					{
-						"name": "amount_paid",
-						"type": "INT64"
-					},
-					{
-						"name": "date_paid",
-						"type": "INT96"
-					},
-					{
-						"name": "detail",
-						"type": "UTF8"
-					},
-					{
-						"name": "fin_type",
-						"type": "UTF8"
-					},
-					{
-						"name": "recordid",
-						"type": "INT64"
-					},
-					{
-						"name": "discount",
-						"type": "INT32"
-					},
-					{
-						"name": "month",
-						"type": "INT32"
-					},
-					{
-						"name": "year",
-						"type": "INT32"
-					},
-					{
-						"name": "region",
-						"type": "INT64"
-					},
-					{
-						"name": "running_total",
-						"type": "INT64"
-					},
-					{
-						"name": "ecd_code",
-						"type": "UTF8"
-					},
-					{
-						"name": "id",
-						"type": "INT64"
-					}
-				]
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/p_schoolfees_d')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -2117,6 +2029,50 @@
 					},
 					{
 						"name": "mentoring_status",
+						"type": "UTF8"
+					}
+				]
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/p_schoolstaffattendancestats_d')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "AzureDataLakeStorage1",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "Parquet"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": "p_schoolstaffattendancestats_d.parquet",
+						"folderPath": "parquet",
+						"fileSystem": "giraffe"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "tcbgrow_schoolid",
+						"type": "INT64"
+					},
+					{
+						"name": "tcbgrow_dayattended",
+						"type": "DATE"
+					},
+					{
+						"name": "tcbgrow_noofstaffattended",
+						"type": "INT64"
+					},
+					{
+						"name": "tcbgrow_statsday",
 						"type": "UTF8"
 					}
 				]
