@@ -5,6 +5,8 @@
 			{
 				"name": "Centres from Giraffe",
 				"type": "Copy",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
@@ -311,8 +313,6 @@
 			{
 				"name": "CRM Accounts",
 				"type": "ExecuteDataFlow",
-				"state": "Inactive",
-				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Centres from Giraffe",
@@ -351,7 +351,7 @@
 		"parameters": {
 			"WatermarkDate": {
 				"type": "string",
-				"defaultValue": "2026-01-01 00:00:00"
+				"defaultValue": "2026-11-30 00:00:00"
 			}
 		},
 		"folder": {
