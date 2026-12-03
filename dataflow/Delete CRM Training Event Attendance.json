@@ -22,10 +22,10 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "CRM_Centres",
+						"referenceName": "CRM_Training_Event_Attendance",
 						"type": "DatasetReference"
 					},
-					"name": "DeleteCRMCentres"
+					"name": "DeleteTrainingEventAttendance"
 				}
 			],
 			"transformations": [
@@ -83,8 +83,8 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
 				"     mapColumn(",
-				"          accountid",
-				"     )) ~> DeleteCRMCentres"
+				"          cog_trainingeventattendanceid",
+				"     )) ~> DeleteTrainingEventAttendance"
 			]
 		}
 	}

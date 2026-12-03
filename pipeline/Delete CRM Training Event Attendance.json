@@ -1,0 +1,35 @@
+{
+	"name": "Delete CRM Training Event Attendance",
+	"properties": {
+		"activities": [
+			{
+				"name": "Delete Training Event Attendance",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "Delete CRM Training Event Attendance",
+						"type": "DataFlowReference"
+					},
+					"integrationRuntime": {
+						"referenceName": "GrowECD-IRR",
+						"type": "IntegrationRuntimeReference"
+					},
+					"traceLevel": "Fine"
+				}
+			}
+		],
+		"folder": {
+			"name": "G2"
+		},
+		"annotations": []
+	}
+}
