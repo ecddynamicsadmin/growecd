@@ -3114,7 +3114,7 @@
 						"typeProperties": {
 							"variableName": "WatermarkDate",
 							"value": {
-								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-365),'yyyy-MM-dd HH:mm:ss'))",
+								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-2),'yyyy-MM-dd HH:mm:ss'))",
 								"type": "Expression"
 							}
 						}
@@ -3231,7 +3231,14 @@
 					{
 						"name": "Training Event Attendance",
 						"type": "ExecutePipeline",
-						"dependsOn": [],
+						"dependsOn": [
+							{
+								"activity": "Set WatermarkDate",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
 						"policy": {
 							"secureInput": false
 						},
@@ -3340,10 +3347,32 @@
 							"waitOnCompletion": true,
 							"parameters": {}
 						}
+					},
+					{
+						"name": "Set WatermarkDate",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "WatermarkDate",
+							"value": {
+								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-2),'yyyy-MM-dd HH:mm:ss'))",
+								"type": "Expression"
+							}
+						}
 					}
 				],
 				"policy": {
 					"elapsedTimeMetric": {}
+				},
+				"variables": {
+					"WatermarkDate": {
+						"type": "String"
+					}
 				},
 				"folder": {
 					"name": "G2"
@@ -3805,45 +3834,6 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Grow ECD Master Pipeline Trigger')]",
-			"type": "Microsoft.DataFactory/factories/triggers",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"runtimeState": "Started",
-				"pipelines": [
-					{
-						"pipelineReference": {
-							"referenceName": "GrowECD Master",
-							"type": "PipelineReference"
-						},
-						"parameters": {}
-					}
-				],
-				"type": "ScheduleTrigger",
-				"typeProperties": {
-					"recurrence": {
-						"frequency": "Day",
-						"interval": 1,
-						"startTime": "2026-04-07T10:00:00",
-						"endTime": "2026-04-10T06:00:00",
-						"timeZone": "South Africa Standard Time",
-						"schedule": {
-							"minutes": [
-								0
-							],
-							"hours": [
-								2
-							]
-						}
-					}
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/pipelines/GrowECD Master')]"
-			]
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/CRM Grow ECD Giraffe Integration')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -3902,6 +3892,75 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/pipelines/CRM Integration Master')]",
 				"[concat(variables('factoryId'), '/pipelines/Delete CRM Pipelines')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Grow ECD Master Pipeline Trigger')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "GrowECD Master",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-04-07T10:00:00",
+						"endTime": "2026-04-10T06:00:00",
+						"timeZone": "South Africa Standard Time",
+						"schedule": {
+							"minutes": [
+								0
+							],
+							"hours": [
+								2
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/GrowECD Master')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/CRM Giraffe Integration')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "CRM Grow ECD Giraffe Integration",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-04T23:30:00",
+						"timeZone": "South Africa Standard Time"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/CRM Grow ECD Giraffe Integration')]"
 			]
 		}
 	]
