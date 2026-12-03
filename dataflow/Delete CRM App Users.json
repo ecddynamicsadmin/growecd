@@ -1,0 +1,79 @@
+{
+	"name": "Delete CRM App Users",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Parquet_app_users_filtered",
+						"type": "DatasetReference"
+					},
+					"name": "ParquetAppUsers"
+				},
+				{
+					"dataset": {
+						"referenceName": "CRM_Application_Users",
+						"type": "DatasetReference"
+					},
+					"name": "CRMAppUsers"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "CRM_Application_Users",
+						"type": "DatasetReference"
+					},
+					"name": "DeleteCRMAppUsers"
+				}
+			],
+			"transformations": [
+				{
+					"name": "DoesntExistinParquet"
+				},
+				{
+					"name": "Delete"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          firstname as string,",
+				"          lastname as string,",
+				"          cog_userid as integer,",
+				"          cog_lastlogin as timestamp,",
+				"          cog_giraffeupdatedon as timestamp,",
+				"          overriddencreatedon as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false,",
+				"     format: 'parquet') ~> ParquetAppUsers",
+				"source(output(",
+				"          {@odata.etag} as string,",
+				"          cog_applicationuserid as string,",
+				"          cog_name as string,",
+				"          cog_userid as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     query: '<fetch>\\n     <entity name=\"cog_applicationuser\">\\n          <attribute name=\"cog_applicationuserid\"/>\\n          <attribute name=\"cog_name\"/>\\n          <order attribute=\"cog_name\" descending=\"false\"/>\\n          <attribute name=\"cog_userid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_userid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMAppUsers",
+				"CRMAppUsers, ParquetAppUsers exists(CRMAppUsers@cog_userid == ParquetAppUsers@cog_userid,",
+				"     negate:true,",
+				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+				"Delete sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     deletable:true,",
+				"     insertable:false,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     mapColumn(",
+				"          cog_applicationuserid",
+				"     )) ~> DeleteCRMAppUsers"
+			]
+		}
+	}
+}
