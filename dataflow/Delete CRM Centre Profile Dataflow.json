@@ -79,7 +79,7 @@
 				"     query: '<fetch>\\n     <entity name=\"contact\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"fullname\"/>\\n          <order attribute=\"fullname\" descending=\"false\"/>\\n          <attribute name=\"contactid\"/>\\n          <attribute name=\"cog_applicationuser\"/>\\n          <attribute name=\"cog_giraffeprofileid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeprofileid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentreProfiles",
 				"CRMCentreProfiles, ParquetCentreProfiles exists(CRMCentreProfiles@cog_giraffeprofileid == ParquetCentreProfiles@cog_giraffeprofileid,",
 				"     negate:true,",
-				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"     broadcast: 'both')~> DoesntExistinParquet",
 				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",

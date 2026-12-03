@@ -60,7 +60,7 @@
 				"     query: '<fetch>\\n     <entity name=\"cog_applicationuser\">\\n          <attribute name=\"cog_applicationuserid\"/>\\n          <attribute name=\"cog_name\"/>\\n          <order attribute=\"cog_name\" descending=\"false\"/>\\n          <attribute name=\"cog_userid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_userid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMAppUsers",
 				"CRMAppUsers, ParquetAppUsers exists(CRMAppUsers@cog_userid == ParquetAppUsers@cog_userid,",
 				"     negate:true,",
-				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"     broadcast: 'both')~> DoesntExistinParquet",
 				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",

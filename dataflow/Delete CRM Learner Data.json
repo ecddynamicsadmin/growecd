@@ -64,7 +64,7 @@
 				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"CRMLeanerData, ParquetLearnerData exists(CRMLeanerData@cog_centreid == ParquetLearnerData@cog_centreid,",
 				"     negate:true,",
-				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"     broadcast: 'both')~> DoesntExistinParquet",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:true,",

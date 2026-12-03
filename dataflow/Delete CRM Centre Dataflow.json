@@ -76,7 +76,7 @@
 				"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
 				"CRMCentres, ParquetCentre exists(CRMCentres@cog_centreid == ParquetCentre@cog_centreid,",
 				"     negate:true,",
-				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"     broadcast: 'both')~> DoesntExistinParquet",
 				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
