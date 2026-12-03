@@ -72,7 +72,7 @@
 				"     query: '<fetch>\\n     <entity name=\"cog_trainingeventattendance\">\\n          <attribute name=\"cog_trainingeventattendanceid\"/>\\n          <attribute name=\"cog_contact\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_trainingeventid\" descending=\"false\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <attribute name=\"cog_giraffeid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMTrainingEventAttendance",
 				"CRMTrainingEventAttendance, ParquetTrainingEventAttendance exists(CRMTrainingEventAttendance@cog_giraffeid == ParquetTrainingEventAttendance@cog_giraffeid,",
 				"     negate:true,",
-				"     broadcast: 'auto')~> DoesntExistinParquet",
+				"     broadcast: 'both')~> DoesntExistinParquet",
 				"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 				"Delete sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
