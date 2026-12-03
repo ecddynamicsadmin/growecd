@@ -5,7 +5,14 @@
 			{
 				"name": "Training Event Attendance",
 				"type": "ExecutePipeline",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "Set WatermarkDate",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"secureInput": false
 				},
@@ -109,8 +116,30 @@
 					},
 					"waitOnCompletion": true
 				}
+			},
+			{
+				"name": "Set WatermarkDate",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "WatermarkDate",
+					"value": {
+						"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-2),'yyyy-MM-dd HH:mm:ss'))",
+						"type": "Expression"
+					}
+				}
 			}
 		],
+		"variables": {
+			"WatermarkDate": {
+				"type": "String"
+			}
+		},
 		"folder": {
 			"name": "G2"
 		},
