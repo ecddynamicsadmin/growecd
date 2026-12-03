@@ -188,6 +188,28 @@
 			"dependsOn": []
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/Grow ECD Master Pipeline Trigger')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Stopped",
+				"pipelines": [],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-04-07T10:00:00",
+						"endTime": "2026-04-10T06:00:00",
+						"timeZone": "South Africa Standard Time",
+						"schedule": {}
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/GrowECD-IRR')]",
 			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
 			"apiVersion": "2018-06-01",
@@ -643,30 +665,6 @@
 				"schema": [],
 				"typeProperties": {
 					"entityName": "cog_region"
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/CRM')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/CRM_Training_Event_Attendance')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"description": "Dataverse Account",
-				"linkedServiceName": {
-					"referenceName": "CRM",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "G2 Dataverse"
-				},
-				"annotations": [],
-				"type": "CommonDataServiceForAppsEntity",
-				"schema": [],
-				"typeProperties": {
-					"entityName": "cog_trainingeventattendance"
 				}
 			},
 			"dependsOn": [
