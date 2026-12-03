@@ -29,7 +29,7 @@
 					"name": "DerivedColumns"
 				},
 				{
-					"name": "filterUpdatedAt"
+					"name": "filterUpdatedOn"
 				}
 			],
 			"scriptLines": [
@@ -65,7 +65,7 @@
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> ParquetCentreProfiles",
-				"filterUpdatedAt alterRow(upsertIf(true())) ~> Upsert",
+				"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 				"ParquetCentreProfiles derive({cog_CountryId@odata.bind} = iif(\r",
 				"    isNull(cog_countryid),\r",
 				"    toString(null()),\r",
@@ -102,7 +102,7 @@
 				"  left(trim(toString(cog_raceother)), 255)\r",
 				"),",
 				"          birthdate = toString(toDate(birthdate), 'yyyy-MM-dd')) ~> DerivedColumns",
-				"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedAt",
+				"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
