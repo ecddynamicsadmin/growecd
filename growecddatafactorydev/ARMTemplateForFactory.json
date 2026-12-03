@@ -859,8 +859,7 @@
 								"datasetParameters": {
 									"ParquetCentreProfiles": {},
 									"SinkContacts": {}
-								},
-								"linkedServiceParameters": {}
+								}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -1239,8 +1238,7 @@
 									"ParquetCentres": {},
 									"CRMRegions": {},
 									"SinkCentres": {}
-								},
-								"linkedServiceParameters": {}
+								}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -1852,7 +1850,6 @@
 								"parameters": {},
 								"datasetParameters": {
 									"ParquetLearnerData": {},
-									"CRMLearnerData": {},
 									"SinkLearnerData": {}
 								}
 							},
@@ -2326,8 +2323,7 @@
 								"datasetParameters": {
 									"ParquetTrainingEventAttendance": {},
 									"SinkTrainingEventAttendance": {}
-								},
-								"linkedServiceParameters": {}
+								}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -2971,6 +2967,210 @@
 				"[concat(variables('factoryId'), '/datasets/Source_Training_Events')]",
 				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Events_All')]",
 				"[concat(variables('factoryId'), '/dataflows/CRM Training Events Dataflow')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre_Profiles')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete CRM Centre Profiles",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM Centre Profile Dataflow",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetCentreProfiles": {},
+									"CRMCentreProfiles": {},
+									"DeleteCRMCentreProfiles": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Profile Dataflow')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centres')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete CRM Centre Data",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM Centre Dataflow",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetCentre": {},
+									"CRMCentres": {},
+									"DeleteCRMCentres": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Dataflow')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Learner Data')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete CRM Learner Data",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM Centre Dataflow",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetCentre": {},
+									"CRMCentres": {},
+									"DeleteCRMCentres": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Dataflow')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete Training Event Attendance",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM Training Event Attendance",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetTrainingEventAttendance": {},
+									"CRMTrainingEventAttendance": {},
+									"DeleteTrainingEventAttendance": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM Training Event Attendance')]",
 				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
 			]
 		},
@@ -4398,7 +4598,7 @@
 						"userProperties": [],
 						"typeProperties": {
 							"dataflow": {
-								"referenceName": "Learner Dataflow",
+								"referenceName": "Learner Stats Dataflow",
 								"type": "DataFlowReference",
 								"parameters": {},
 								"datasetParameters": {
@@ -4430,7 +4630,7 @@
 				"[concat(variables('factoryId'), '/datasets/MariaSchoolLearner')]",
 				"[concat(variables('factoryId'), '/datasets/p_schoollearner_s')]",
 				"[concat(variables('factoryId'), '/dataflows/School Learner')]",
-				"[concat(variables('factoryId'), '/dataflows/Learner Dataflow')]",
+				"[concat(variables('factoryId'), '/dataflows/Learner Stats Dataflow')]",
 				"[concat(variables('factoryId'), '/datasets/p_schoollearner_d')]"
 			]
 		},
@@ -14371,13 +14571,6 @@
 								"type": "DatasetReference"
 							},
 							"name": "ParquetLearnerData"
-						},
-						{
-							"dataset": {
-								"referenceName": "CRM_Learner_Data",
-								"type": "DatasetReference"
-							},
-							"name": "CRMLearnerData"
 						}
 					],
 					"sinks": [
@@ -14391,13 +14584,10 @@
 					],
 					"transformations": [
 						{
-							"name": "Delete"
+							"name": "Upsert"
 						},
 						{
-							"name": "SelectColumns"
-						},
-						{
-							"name": "joinCentreId"
+							"name": "derivedColumn"
 						}
 					],
 					"scriptLines": [
@@ -14414,42 +14604,26 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetLearnerData",
-						"source(output(",
-						"          {@odata.etag} as string,",
-						"          cog_account as string,",
-						"          cog_centreid as integer,",
-						"          cog_learnerdataid as string,",
-						"          cog_name as string,",
-						"          statecode as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
+						"derivedColumn alterRow(upsertIf(true())) ~> Upsert",
+						"ParquetLearnerData derive({cog_CentreId@odata.bind} = iif(     isNull(cog_centreid),     toString(null()),     concat(\"/accounts(cog_centreid=\",toString(cog_centreid),\")\") )) ~> derivedColumn",
+						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
-						"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLearnerData",
-						"joinCentreId alterRow(deleteIf(true())) ~> Delete",
-						"ParquetLearnerData select(mapColumn(",
-						"          cog_centreid,",
-						"          cog_name",
-						"     ),",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true) ~> SelectColumns",
-						"SelectColumns, CRMLearnerData join(SelectColumns@cog_centreid == CRMLearnerData@cog_centreid,",
-						"     joinType:'right',",
-						"     matchType:'exact',",
-						"     ignoreSpaces: false,",
-						"     broadcast: 'auto')~> joinCentreId",
-						"Delete sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:true,",
+						"     deletable:false,",
 						"     insertable:false,",
 						"     updateable:false,",
-						"     upsertable:false,",
+						"     upsertable:true,",
 						"     alternateKeyName: 'cog_centreid',",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true,",
 						"     saveOrder: 1,",
 						"     mapColumn(",
-						"          cog_centreid,",
-						"          cog_name",
+						"          cog_name,",
+						"          cog_learners0to2,",
+						"          cog_learners2to5,",
+						"          cog_learners6to9,",
+						"          cog_learners9plus,",
+						"          cog_learnerstotal,",
+						"          {cog_CentreId@odata.bind}",
 						"     ),",
 						"     partitionBy('roundRobin', 10)) ~> SinkLearnerData"
 					]
@@ -14888,7 +15062,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Learner Dataflow')]",
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Dataflow')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -14897,149 +15071,386 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "p_schoollearner_d",
+								"referenceName": "Parquet_Centres_All",
 								"type": "DatasetReference"
 							},
-							"name": "parquetsource"
+							"name": "ParquetCentre"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Centres",
+								"type": "DatasetReference"
+							},
+							"name": "CRMCentres"
 						}
 					],
 					"sinks": [
 						{
 							"dataset": {
-								"referenceName": "DataverseSchoolLearner",
+								"referenceName": "CRM_Centres",
 								"type": "DatasetReference"
 							},
-							"name": "sink1",
-							"rejectedDataLinkedService": {
-								"referenceName": "AzureDataLakeStorage1",
-								"type": "LinkedServiceReference"
-							}
+							"name": "DeleteCRMCentres"
 						}
 					],
 					"transformations": [
 						{
-							"name": "alterRow1"
+							"name": "DoesntExistinParquet"
 						},
 						{
-							"name": "derivedColumn1"
+							"name": "Delete"
 						}
 					],
 					"scriptLines": [
 						"source(output(",
-						"          tcbgrow_appid as string,",
-						"          tcbgrow_firstname as string,",
-						"          tcbgrow_lastname as string,",
-						"          tcbgrow_middlename as string,",
-						"          tcbgrow_dateofbirth as timestamp,",
-						"          tcbgrow_startdate as timestamp,",
-						"          tcbgrow_enrolldate as timestamp,",
-						"          tcbgrow_gender as string,",
-						"          tcbgrow_school as long,",
-						"          tcbgrow_temporary as boolean,",
-						"          tcbgrow_leaneractive as boolean,",
-						"          tcbgrow_leanerspecial as boolean,",
-						"          tcbgrow_learnergraduated as boolean,",
-						"          tcbgrow_schoolagegroup as long,",
-						"          tcbgrow_address as string,",
-						"          cog_region as long,",
-						"          tcbgrow_city as long,",
-						"          tcbgrow_country as long,",
-						"          tcbgrow_race as long,",
-						"          tcbgrow_idnumber as string,",
-						"          updated_at as timestamp,",
-						"          tcbgrow_leanerage as long,",
-						"          tcbgrow_name as string",
+						"          cog_centreid as integer,",
+						"          name as string,",
+						"          address1_city as string,",
+						"          address1_line1 as string,",
+						"          emailaddress1 as string,",
+						"          telephone1 as string,",
+						"          cog_centrestartdate as timestamp,",
+						"          cog_learnercapacity as integer,",
+						"          cog_classroomcount as integer,",
+						"          cog_ecdtypecode as byte,",
+						"          cog_agreementtypecode as byte,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_programme as boolean,",
+						"          cog_programmestatuscode as byte,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_propertytypecode as string,",
+						"          cog_centretypecode as string,",
+						"          cog_classtypecode as string,",
+						"          cog_operatinghours as string",
 						"     ),",
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
-						"     inferDriftedColumnTypes: true,",
 						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> parquetsource",
-						"derivedColumn1 alterRow(upsertIf(true())) ~> alterRow1",
-						"parquetsource derive({tcbgrow_City@odata.bind} = iif(\r",
-						"    isNull(tcbgrow_city),\r",
-						"    toString(null()),\r",
-						"    concat('/tcbgrow_cities(tcbgrow_appid=', toString(tcbgrow_city), ')')\r",
-						"),",
-						"          {tcbgrow_Country@odata.bind} = iif(\r",
-						"    isNull(tcbgrow_country),\r",
-						"    toString(null()),\r",
-						"    concat(\"/tcbgrow_countries(tcbgrow_appid=\", toString(tcbgrow_country), \")\")\r",
-						"),",
-						"          {cog_Region@odata.bind} = iif(    isNull(cog_region),    toString(null()),    concat(\"/tcbgrow_regionses(cog_appid=\", toString(cog_region), \")\")),",
-						"          {tcbgrow_School@odata.bind} = iif(    isNull(tcbgrow_school),    toString(null()),    concat(\"/tcbgrow_schools(tcbgrow_appid=\", toString(tcbgrow_school), \")\")),",
-						"          {tcbgrow_AgeGroup@odata.bind} = iif(    isNull(tcbgrow_schoolagegroup),    toString(null()),    concat(\"/tcbgrow_schoolagegroups(tcbgrow_appid=\", toString(tcbgrow_schoolagegroup), \")\")),",
-						"          tcbgrow_gender = case(\r",
-						"    trim(tcbgrow_gender) == 'Male', 301220000,\r",
-						"    trim(tcbgrow_gender) == 'Female', 301220001,\r",
-						"    trim(tcbgrow_gender) == 'Not Provided', 301220002,\r",
-						"    toInteger(null())\r",
-						"    ),",
-						"          tcbgrow_leaneractive = case(\r",
-						"    trim(toString(tcbgrow_leaneractive)) == 'true', 1,\r",
-						"    trim(toString(tcbgrow_leaneractive)) == 'false', 0,\r",
-						"    toInteger(null())\r",
-						"    ),",
-						"          tcbgrow_leanerspecial = case(\r",
-						"    trim(toString(tcbgrow_leanerspecial)) == 'true', 1,\r",
-						"    trim(toString(tcbgrow_leanerspecial)) == 'false', 0,\r",
-						"    toInteger(null())\r",
-						"    ),",
-						"          tcbgrow_learnergraduated = case(\r",
-						"    trim(toString(tcbgrow_learnergraduated)) == 'true', 1,\r",
-						"    trim(toString(tcbgrow_learnergraduated)) == 'false', 0,\r",
-						"    toInteger(null())\r",
-						"    ),",
-						"          tcbgrow_temporary = toString(tcbgrow_temporary),",
-						"          tcbgrow_dateofbirth = iif(  \r",
-						"    isNull(tcbgrow_dateofbirth) || year(tcbgrow_dateofbirth) < 1753,  \r",
-						"    toTimestamp(null()),  \r",
-						"    tcbgrow_dateofbirth  \r",
-						")) ~> derivedColumn1",
-						"alterRow1 sink(allowSchemaDrift: true,",
+						"     format: 'parquet') ~> ParquetCentre",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          accountid as string,",
+						"          cog_centreid as integer,",
+						"          name as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
+						"CRMCentres, ParquetCentre exists(CRMCentres@cog_centreid == ParquetCentre@cog_centreid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
-						"     insertable:false,",
+						"     insertable:true,",
 						"     updateable:false,",
-						"     upsertable:true,",
-						"     alternateKeyName: 'tcbgrow_import_key',",
+						"     upsertable:false,",
 						"     skipDuplicateMapInputs: true,",
 						"     skipDuplicateMapOutputs: true,",
-						"     saveOrder: 1,",
-						"     outputAssertFailedRows: true,",
-						"     assertFailure_fileSystem: 'giraffe',",
-						"     assertFailure_folderPath: 'errors',",
 						"     mapColumn(",
-						"          tcbgrow_appid,",
-						"          {tcbgrow_AgeGroup@odata.bind},",
-						"          {tcbgrow_School@odata.bind},",
-						"          {cog_Region@odata.bind},",
-						"          {tcbgrow_Country@odata.bind},",
-						"          {tcbgrow_City@odata.bind},",
-						"          tcbgrow_firstname,",
-						"          tcbgrow_lastname,",
-						"          tcbgrow_middlename,",
-						"          tcbgrow_dateofbirth,",
-						"          tcbgrow_startdate,",
-						"          tcbgrow_enrolldate,",
-						"          tcbgrow_gender,",
-						"          tcbgrow_temporary,",
-						"          tcbgrow_leaneractive,",
-						"          tcbgrow_leanerspecial,",
-						"          tcbgrow_learnergraduated,",
-						"          tcbgrow_race,",
-						"          tcbgrow_idnumber,",
-						"          tcbgrow_leanerage,",
-						"          tcbgrow_name,",
-						"          tcbgrow_address",
-						"     )) ~> sink1"
+						"          accountid",
+						"     )) ~> DeleteCRMCentres"
 					]
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/p_schoollearner_d')]",
-				"[concat(variables('factoryId'), '/datasets/DataverseSchoolLearner')]",
-				"[concat(variables('factoryId'), '/linkedServices/AzureDataLakeStorage1')]"
+				"[concat(variables('factoryId'), '/datasets/Parquet_Centres_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Centres')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Profile Dataflow')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Centre_Profiles_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetCentreProfiles"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Contacts",
+								"type": "DatasetReference"
+							},
+							"name": "CRMCentreProfiles"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Contacts",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteCRMCentreProfiles"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          mobilephone as string,",
+						"          emailaddress1 as string,",
+						"          firstname as string,",
+						"          lastname as string,",
+						"          birthdate as timestamp,",
+						"          cog_gendercode as byte,",
+						"          cog_racecode as byte,",
+						"          cog_raceother as string,",
+						"          address1_city as string,",
+						"          address1_line1 as string,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_giraffeprofileid as integer,",
+						"          cog_centreid as integer,",
+						"          cog_rolecode as byte,",
+						"          cog_startdate as timestamp,",
+						"          cog_childprotectionclearancecode as byte,",
+						"          cog_employmenttypecode as byte,",
+						"          cog_highestqualificationcode as byte,",
+						"          cog_workhourstotal as integer,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_applicationuser as integer",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetCentreProfiles",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_applicationuser as string,",
+						"          cog_giraffeprofileid as integer,",
+						"          contactid as string,",
+						"          fullname as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"contact\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"fullname\"/>\\n          <order attribute=\"fullname\" descending=\"false\"/>\\n          <attribute name=\"contactid\"/>\\n          <attribute name=\"cog_applicationuser\"/>\\n          <attribute name=\"cog_giraffeprofileid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeprofileid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentreProfiles",
+						"CRMCentreProfiles, ParquetCentreProfiles exists(CRMCentreProfiles@cog_giraffeprofileid == ParquetCentreProfiles@cog_giraffeprofileid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          contactid",
+						"     )) ~> DeleteCRMCentreProfiles"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Contacts')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Learner Data')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Learner_Data_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetLearnerData"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Learner_Data",
+								"type": "DatasetReference"
+							},
+							"name": "CRMLeanerData"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Learner_Data",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteLearnerData"
+						}
+					],
+					"transformations": [
+						{
+							"name": "Delete"
+						},
+						{
+							"name": "DoesntExistinParquet"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_centreid as integer,",
+						"          cog_name as string,",
+						"          cog_learners0to2 as decimal(38,18),",
+						"          cog_learners2to5 as decimal(38,18),",
+						"          cog_learners6to9 as decimal(38,18),",
+						"          cog_learners9plus as decimal(38,18),",
+						"          cog_learnerstotal as decimal(38,18)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetLearnerData",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_account as string,",
+						"          cog_centreid as integer,",
+						"          cog_learnerdataid as string,",
+						"          cog_name as string,",
+						"          statecode as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLeanerData",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"CRMLeanerData, ParquetLearnerData exists(CRMLeanerData@cog_centreid == ParquetLearnerData@cog_centreid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     saveOrder: 1,",
+						"     mapColumn(",
+						"          cog_learnerdataid",
+						"     ),",
+						"     partitionBy('roundRobin', 10)) ~> DeleteLearnerData"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Parquet_Learner_Data_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Learner_Data')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Training_Event_Attendance_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetTrainingEventAttendance"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
+							},
+							"name": "CRMTrainingEventAttendance"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteTrainingEventAttendance"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_giraffeid as long,",
+						"          cog_trainingeventid as long,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_contact as integer,",
+						"          cog_centreid as integer,",
+						"          cog_applicationuser as integer,",
+						"          cog_attendeeid as long,",
+						"          cog_centrename as string,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_usertype as byte,",
+						"          cog_recordedmobilenumber as string,",
+						"          cog_recordedemail as string,",
+						"          cog_attendancestatuscode as byte,",
+						"          cog_absencereason as string,",
+						"          cog_roleateventcode as byte",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_centreid as string,",
+						"          cog_contact as string,",
+						"          cog_giraffeid as integer,",
+						"          cog_trainingeventattendanceid as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_trainingeventattendance\">\\n          <attribute name=\"cog_trainingeventattendanceid\"/>\\n          <attribute name=\"cog_contact\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_trainingeventid\" descending=\"false\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <attribute name=\"cog_giraffeid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMTrainingEventAttendance",
+						"CRMTrainingEventAttendance, ParquetTrainingEventAttendance exists(CRMTrainingEventAttendance@cog_giraffeid == ParquetTrainingEventAttendance@cog_giraffeid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          cog_trainingeventattendanceid",
+						"     )) ~> DeleteTrainingEventAttendance"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Training_Event_Attendance')]"
 			]
 		},
 		{
@@ -17182,605 +17593,6 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/GrowAzureKeyVault')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Learner Data')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Delete CRM Learner Data",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Delete CRM Centre Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetCentre": {},
-									"CRMCentres": {},
-									"DeleteCRMCentres": {}
-								}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"folder": {
-					"name": "G2"
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Dataflow')]",
-				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Dataflow')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_Centres_All",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetCentre"
-						},
-						{
-							"dataset": {
-								"referenceName": "CRM_Centres",
-								"type": "DatasetReference"
-							},
-							"name": "CRMCentres"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Centres",
-								"type": "DatasetReference"
-							},
-							"name": "DeleteCRMCentres"
-						}
-					],
-					"transformations": [
-						{
-							"name": "DoesntExistinParquet"
-						},
-						{
-							"name": "Delete"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          cog_centreid as integer,",
-						"          name as string,",
-						"          address1_city as string,",
-						"          address1_line1 as string,",
-						"          emailaddress1 as string,",
-						"          telephone1 as string,",
-						"          cog_centrestartdate as timestamp,",
-						"          cog_learnercapacity as integer,",
-						"          cog_classroomcount as integer,",
-						"          cog_ecdtypecode as byte,",
-						"          cog_agreementtypecode as byte,",
-						"          cog_giraffeupdatedon as timestamp,",
-						"          overriddencreatedon as timestamp,",
-						"          cog_programme as boolean,",
-						"          cog_programmestatuscode as byte,",
-						"          cog_countryid as string,",
-						"          cog_region as string,",
-						"          cog_propertytypecode as string,",
-						"          cog_centretypecode as string,",
-						"          cog_classtypecode as string,",
-						"          cog_operatinghours as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetCentre",
-						"source(output(",
-						"          {@odata.etag} as string,",
-						"          accountid as string,",
-						"          cog_centreid as integer,",
-						"          name as string,",
-						"          statecode as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     query: '<fetch>\\n     <entity name=\"account\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"name\"/>\\n          <attribute name=\"accountid\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_centreid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentres",
-						"CRMCentres, ParquetCentre exists(CRMCentres@cog_centreid == ParquetCentre@cog_centreid,",
-						"     negate:true,",
-						"     broadcast: 'auto')~> DoesntExistinParquet",
-						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
-						"Delete sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     mapColumn(",
-						"          accountid",
-						"     )) ~> DeleteCRMCentres"
-					]
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Centres_All')]",
-				"[concat(variables('factoryId'), '/datasets/CRM_Centres')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Centres')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Delete CRM Centre Data",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Delete CRM Centre Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetCentre": {},
-									"CRMCentres": {},
-									"DeleteCRMCentres": {}
-								},
-								"linkedServiceParameters": {}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"folder": {
-					"name": "G2"
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Dataflow')]",
-				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Learner Data')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_Learner_Data_All",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetLearnerData"
-						},
-						{
-							"dataset": {
-								"referenceName": "CRM_Learner_Data",
-								"type": "DatasetReference"
-							},
-							"name": "CRMLeanerData"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Learner_Data",
-								"type": "DatasetReference"
-							},
-							"name": "DeleteLearnerData"
-						}
-					],
-					"transformations": [
-						{
-							"name": "Delete"
-						},
-						{
-							"name": "DoesntExistinParquet"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          cog_centreid as integer,",
-						"          cog_name as string,",
-						"          cog_learners0to2 as decimal(38,18),",
-						"          cog_learners2to5 as decimal(38,18),",
-						"          cog_learners6to9 as decimal(38,18),",
-						"          cog_learners9plus as decimal(38,18),",
-						"          cog_learnerstotal as decimal(38,18)",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetLearnerData",
-						"source(output(",
-						"          {@odata.etag} as string,",
-						"          cog_account as string,",
-						"          cog_centreid as integer,",
-						"          cog_learnerdataid as string,",
-						"          cog_name as string,",
-						"          statecode as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     query: '<fetch>\\n     <entity name=\"cog_learnerdata\">\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"cog_name\"/>\\n          <attribute name=\"cog_learnerdataid\"/>\\n          <attribute name=\"cog_account\"/>\\n          <attribute name=\"cog_centreid\"/>\\n     </entity>\\n</fetch>') ~> CRMLeanerData",
-						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
-						"CRMLeanerData, ParquetLearnerData exists(CRMLeanerData@cog_centreid == ParquetLearnerData@cog_centreid,",
-						"     negate:true,",
-						"     broadcast: 'auto')~> DoesntExistinParquet",
-						"Delete sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:true,",
-						"     insertable:false,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     saveOrder: 1,",
-						"     mapColumn(",
-						"          cog_learnerdataid",
-						"     ),",
-						"     partitionBy('roundRobin', 10)) ~> DeleteLearnerData"
-					]
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Learner_Data_All')]",
-				"[concat(variables('factoryId'), '/datasets/CRM_Learner_Data')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre_Profiles')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Delete CRM Centre Profiles",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Delete CRM Centre Profile Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetCentreProfiles": {},
-									"CRMCentreProfiles": {},
-									"DeleteCRMCentreProfiles": {}
-								},
-								"linkedServiceParameters": {}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"folder": {
-					"name": "G2"
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/dataflows/Delete CRM Centre Profile Dataflow')]",
-				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Profile Dataflow')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles_All",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetCentreProfiles"
-						},
-						{
-							"dataset": {
-								"referenceName": "CRM_Contacts",
-								"type": "DatasetReference"
-							},
-							"name": "CRMCentreProfiles"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Contacts",
-								"type": "DatasetReference"
-							},
-							"name": "DeleteCRMCentreProfiles"
-						}
-					],
-					"transformations": [
-						{
-							"name": "DoesntExistinParquet"
-						},
-						{
-							"name": "Delete"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          mobilephone as string,",
-						"          emailaddress1 as string,",
-						"          firstname as string,",
-						"          lastname as string,",
-						"          birthdate as timestamp,",
-						"          cog_gendercode as byte,",
-						"          cog_racecode as byte,",
-						"          cog_raceother as string,",
-						"          address1_city as string,",
-						"          address1_line1 as string,",
-						"          cog_countryid as string,",
-						"          cog_region as string,",
-						"          cog_giraffeprofileid as integer,",
-						"          cog_centreid as integer,",
-						"          cog_rolecode as byte,",
-						"          cog_startdate as timestamp,",
-						"          cog_childprotectionclearancecode as byte,",
-						"          cog_employmenttypecode as byte,",
-						"          cog_highestqualificationcode as byte,",
-						"          cog_workhourstotal as integer,",
-						"          cog_giraffeupdatedon as timestamp,",
-						"          overriddencreatedon as timestamp,",
-						"          cog_applicationuser as integer",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetCentreProfiles",
-						"source(output(",
-						"          {@odata.etag} as string,",
-						"          cog_applicationuser as string,",
-						"          cog_giraffeprofileid as integer,",
-						"          contactid as string,",
-						"          fullname as string,",
-						"          statecode as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     query: '<fetch>\\n     <entity name=\"contact\">\\n          <attribute name=\"entityimage_url\"/>\\n          <attribute name=\"statecode\"/>\\n          <attribute name=\"fullname\"/>\\n          <order attribute=\"fullname\" descending=\"false\"/>\\n          <attribute name=\"contactid\"/>\\n          <attribute name=\"cog_applicationuser\"/>\\n          <attribute name=\"cog_giraffeprofileid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeprofileid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMCentreProfiles",
-						"CRMCentreProfiles, ParquetCentreProfiles exists(CRMCentreProfiles@cog_giraffeprofileid == ParquetCentreProfiles@cog_giraffeprofileid,",
-						"     negate:true,",
-						"     broadcast: 'auto')~> DoesntExistinParquet",
-						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
-						"Delete sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:true,",
-						"     insertable:false,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     mapColumn(",
-						"          contactid",
-						"     )) ~> DeleteCRMCentreProfiles"
-					]
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_All')]",
-				"[concat(variables('factoryId'), '/datasets/CRM_Contacts')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Delete Training Event Attendance",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Delete CRM Training Event Attendance",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ParquetTrainingEventAttendance": {},
-									"CRMTrainingEventAttendance": {},
-									"DeleteTrainingEventAttendance": {}
-								},
-								"linkedServiceParameters": {}
-							},
-							"staging": {},
-							"integrationRuntime": {
-								"referenceName": "GrowECD-IRR",
-								"type": "IntegrationRuntimeReference"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"folder": {
-					"name": "G2"
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/dataflows/Delete CRM Training Event Attendance')]",
-				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_Training_Event_Attendance_All",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetTrainingEventAttendance"
-						},
-						{
-							"dataset": {
-								"referenceName": "CRM_Training_Event_Attendance",
-								"type": "DatasetReference"
-							},
-							"name": "CRMTrainingEventAttendance"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Training_Event_Attendance",
-								"type": "DatasetReference"
-							},
-							"name": "DeleteTrainingEventAttendance"
-						}
-					],
-					"transformations": [
-						{
-							"name": "DoesntExistinParquet"
-						},
-						{
-							"name": "Delete"
-						}
-					],
-					"scriptLines": [
-						"source(output(",
-						"          cog_giraffeid as long,",
-						"          cog_trainingeventid as long,",
-						"          cog_giraffeupdatedon as timestamp,",
-						"          overriddencreatedon as timestamp,",
-						"          cog_contact as integer,",
-						"          cog_centreid as integer,",
-						"          cog_applicationuser as integer,",
-						"          cog_attendeeid as long,",
-						"          cog_centrename as string,",
-						"          cog_countryid as string,",
-						"          cog_region as string,",
-						"          cog_usertype as byte,",
-						"          cog_recordedmobilenumber as string,",
-						"          cog_recordedemail as string,",
-						"          cog_attendancestatuscode as byte,",
-						"          cog_absencereason as string,",
-						"          cog_roleateventcode as byte",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
-						"source(output(",
-						"          {@odata.etag} as string,",
-						"          cog_centreid as string,",
-						"          cog_contact as string,",
-						"          cog_giraffeid as integer,",
-						"          cog_trainingeventattendanceid as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     query: '<fetch>\\n     <entity name=\"cog_trainingeventattendance\">\\n          <attribute name=\"cog_trainingeventattendanceid\"/>\\n          <attribute name=\"cog_contact\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_trainingeventid\" descending=\"false\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <attribute name=\"cog_giraffeid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMTrainingEventAttendance",
-						"CRMTrainingEventAttendance, ParquetTrainingEventAttendance exists(CRMTrainingEventAttendance@cog_giraffeid == ParquetTrainingEventAttendance@cog_giraffeid,",
-						"     negate:true,",
-						"     broadcast: 'auto')~> DoesntExistinParquet",
-						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
-						"Delete sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     mapColumn(",
-						"          cog_trainingeventattendanceid",
-						"     )) ~> DeleteTrainingEventAttendance"
-					]
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_All')]",
-				"[concat(variables('factoryId'), '/datasets/CRM_Training_Event_Attendance')]"
 			]
 		}
 	]
