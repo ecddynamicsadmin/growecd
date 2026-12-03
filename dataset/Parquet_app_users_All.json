@@ -22,11 +22,11 @@
 		},
 		"schema": [
 			{
-				"name": "firstname",
+				"name": "cog_firstname",
 				"type": "UTF8"
 			},
 			{
-				"name": "lastname",
+				"name": "cog_lastname",
 				"type": "UTF8"
 			},
 			{
