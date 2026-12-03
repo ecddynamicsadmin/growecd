@@ -1,0 +1,24 @@
+{
+	"name": "CRM Giraffe Integration",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "CRM Grow ECD Giraffe Integration",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2026-12-04T23:30:00",
+				"timeZone": "South Africa Standard Time"
+			}
+		}
+	}
+}
