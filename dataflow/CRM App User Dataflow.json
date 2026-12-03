@@ -18,7 +18,7 @@
 						"referenceName": "CRM_Application_Users",
 						"type": "DatasetReference"
 					},
-					"name": "SinkRegions"
+					"name": "SinkAppUsers"
 				}
 			],
 			"transformations": [
@@ -63,7 +63,7 @@
 				"          overriddencreatedon,",
 				"          cog_name",
 				"     ),",
-				"     partitionBy('roundRobin', 10)) ~> SinkRegions"
+				"     partitionBy('roundRobin', 10)) ~> SinkAppUsers"
 			]
 		}
 	}
