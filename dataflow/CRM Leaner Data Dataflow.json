@@ -44,7 +44,7 @@
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> ParquetLearnerData",
 				"derivedColumn alterRow(upsertIf(true())) ~> Upsert",
-				"ParquetLearnerData derive({cog_CentreId@odata.bind} = iif(     isNull(cog_centreid),     toString(null()),     concat(\"/accounts(cog_centreid=\",toString(cog_centreid),\")\") )) ~> derivedColumn",
+				"ParquetLearnerData derive({cog_Account@odata.bind} = iif(     isNull(cog_centreid),     toString(null()),     concat(\"/accounts(cog_centreid=\",toString(cog_centreid),\")\") )) ~> derivedColumn",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",
@@ -62,7 +62,7 @@
 				"          cog_learners6to9,",
 				"          cog_learners9plus,",
 				"          cog_learnerstotal,",
-				"          {cog_CentreId@odata.bind},",
+				"          {cog_Account@odata.bind},",
 				"          cog_centreid",
 				"     ),",
 				"     partitionBy('roundRobin', 10)) ~> SinkLearnerData"
