@@ -612,33 +612,23 @@
 					},
 					{
 						"name": "cog_learners0to2",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners2to5",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners6to9",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners9plus",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learnerstotal",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					}
 				]
 			},

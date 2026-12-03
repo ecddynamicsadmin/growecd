@@ -318,7 +318,7 @@
 							"source": {
 								"type": "MariaDBSource",
 								"query": {
-									"value": "SELECT\n    firstname                   AS firstname,\n    lastname                    AS lastname,\n    userid                      AS cog_userid,\n    last_login                  AS cog_lastlogin,\n    updated_at                  AS cog_giraffeupdatedon,\n    created_at                  AS overriddencreatedon\n\nFROM growecd.app_users\nWHERE updated_at >= '@{pipeline().parameters.WatermarkDate}'\n  AND updated_at < CURDATE()\n",
+									"value": "SELECT\n    firstname                   AS cog_firstname,\n    lastname                    AS cog_lastname,\n    userid                      AS cog_userid,\n    last_login                  AS cog_lastlogin,\n    updated_at                  AS cog_giraffeupdatedon,\n    created_at                  AS overriddencreatedon\nFROM growecd.app_users\nWHERE updated_at < CURDATE()\n",
 									"type": "Expression"
 								}
 							},
@@ -337,24 +337,24 @@
 								"mappings": [
 									{
 										"source": {
-											"name": "firstname",
+											"name": "cog_firstname",
 											"type": "String",
 											"physicalType": "VarChar"
 										},
 										"sink": {
-											"name": "firstname",
+											"name": "cog_firstname",
 											"type": "String",
 											"physicalType": "UTF8"
 										}
 									},
 									{
 										"source": {
-											"name": "lastname",
+											"name": "cog_lastname",
 											"type": "String",
 											"physicalType": "VarChar"
 										},
 										"sink": {
-											"name": "lastname",
+											"name": "cog_lastname",
 											"type": "String",
 											"physicalType": "UTF8"
 										}
@@ -424,7 +424,7 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "Parquet_app_users_filtered",
+								"referenceName": "Parquet_app_users_All",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -453,7 +453,12 @@
 							"dataflow": {
 								"referenceName": "CRM App User Dataflow",
 								"type": "DataFlowReference",
-								"parameters": {},
+								"parameters": {
+									"WatermarkDate": {
+										"value": "'@{pipeline().parameters.WatermarkDate}'",
+										"type": "Expression"
+									}
+								},
 								"datasetParameters": {
 									"ParquetAppUser": {},
 									"SinkAppUsers": {}
@@ -484,7 +489,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/Source_App_Users')]",
-				"[concat(variables('factoryId'), '/datasets/Parquet_app_users_filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_app_users_All')]",
 				"[concat(variables('factoryId'), '/dataflows/CRM App User Dataflow')]",
 				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
 			]
@@ -2967,6 +2972,57 @@
 				"[concat(variables('factoryId'), '/datasets/Source_Training_Events')]",
 				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Events_All')]",
 				"[concat(variables('factoryId'), '/dataflows/CRM Training Events Dataflow')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM App Users')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete CRM App Users",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM App Users",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetAppUsers": {},
+									"CRMAppUsers": {},
+									"DeleteCRMAppUsers": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM App Users')]",
 				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
 			]
 		},
@@ -9595,33 +9651,23 @@
 					},
 					{
 						"name": "cog_learners0to2",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners2to5",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners6to9",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learners9plus",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					},
 					{
 						"name": "cog_learnerstotal",
-						"type": "DECIMAL",
-						"precision": 38,
-						"scale": 18
+						"type": "INT64"
 					}
 				]
 			},
@@ -10133,7 +10179,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_app_users_filtered')]",
+			"name": "[concat(parameters('factoryName'), '/Parquet_app_users_All')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -10158,11 +10204,11 @@
 				},
 				"schema": [
 					{
-						"name": "firstname",
+						"name": "cog_firstname",
 						"type": "UTF8"
 					},
 					{
-						"name": "lastname",
+						"name": "cog_lastname",
 						"type": "UTF8"
 					},
 					{
@@ -14063,7 +14109,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_app_users_filtered",
+								"referenceName": "Parquet_app_users_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetAppUser"
@@ -14084,9 +14130,15 @@
 						},
 						{
 							"name": "DerivedColumns"
+						},
+						{
+							"name": "filterUpdatedOn"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          cog_firstname as string,",
 						"          cog_lastname as string,",
@@ -14099,8 +14151,10 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetAppUser",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
-						"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname)) ~> DerivedColumns",
+						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
+						"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname),",
+						"          cog_giraffeupdatedon = toString(toUTC(cog_giraffeupdatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\")) ~> DerivedColumns",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -14125,7 +14179,7 @@
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_app_users_filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_app_users_All')]",
 				"[concat(variables('factoryId'), '/datasets/CRM_Application_Users')]"
 			]
 		},
@@ -14594,18 +14648,18 @@
 						"source(output(",
 						"          cog_centreid as integer,",
 						"          cog_name as string,",
-						"          cog_learners0to2 as decimal(38,18),",
-						"          cog_learners2to5 as decimal(38,18),",
-						"          cog_learners6to9 as decimal(38,18),",
-						"          cog_learners9plus as decimal(38,18),",
-						"          cog_learnerstotal as decimal(38,18)",
+						"          cog_learners0to2 as long,",
+						"          cog_learners2to5 as long,",
+						"          cog_learners6to9 as long,",
+						"          cog_learners9plus as long,",
+						"          cog_learnerstotal as long",
 						"     ),",
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetLearnerData",
 						"derivedColumn alterRow(upsertIf(true())) ~> Upsert",
-						"ParquetLearnerData derive({cog_CentreId@odata.bind} = iif(     isNull(cog_centreid),     toString(null()),     concat(\"/accounts(cog_centreid=\",toString(cog_centreid),\")\") )) ~> derivedColumn",
+						"ParquetLearnerData derive({cog_Account@odata.bind} = iif(     isNull(cog_centreid),     toString(null()),     concat(\"/accounts(cog_centreid=\",toString(cog_centreid),\")\") )) ~> derivedColumn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -14623,7 +14677,8 @@
 						"          cog_learners6to9,",
 						"          cog_learners9plus,",
 						"          cog_learnerstotal,",
-						"          {cog_CentreId@odata.bind}",
+						"          {cog_Account@odata.bind},",
+						"          cog_centreid",
 						"     ),",
 						"     partitionBy('roundRobin', 10)) ~> SinkLearnerData"
 					]
@@ -15062,6 +15117,91 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM App Users')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_app_users_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetAppUsers"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Application_Users",
+								"type": "DatasetReference"
+							},
+							"name": "CRMAppUsers"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Application_Users",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteCRMAppUsers"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          firstname as string,",
+						"          lastname as string,",
+						"          cog_userid as integer,",
+						"          cog_lastlogin as timestamp,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetAppUsers",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_applicationuserid as string,",
+						"          cog_name as string,",
+						"          cog_userid as integer",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_applicationuser\">\\n          <attribute name=\"cog_applicationuserid\"/>\\n          <attribute name=\"cog_name\"/>\\n          <order attribute=\"cog_name\" descending=\"false\"/>\\n          <attribute name=\"cog_userid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_userid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMAppUsers",
+						"CRMAppUsers, ParquetAppUsers exists(CRMAppUsers@cog_userid == ParquetAppUsers@cog_userid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:true,",
+						"     insertable:false,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          cog_applicationuserid",
+						"     )) ~> DeleteCRMAppUsers"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Parquet_app_users_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Application_Users')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/Delete CRM Centre Dataflow')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
@@ -15145,8 +15285,8 @@
 						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
 						"Delete sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
-						"     deletable:false,",
-						"     insertable:true,",
+						"     deletable:true,",
+						"     insertable:false,",
 						"     updateable:false,",
 						"     upsertable:false,",
 						"     skipDuplicateMapInputs: true,",
