@@ -1,5 +1,5 @@
 {
-	"name": "Parquet_app_users_filtered",
+	"name": "Parquet_app_users_All",
 	"properties": {
 		"description": "Contacts in the Dataverse",
 		"linkedServiceName": {
