@@ -2,7 +2,7 @@
 	"name": "Grow ECD Master Pipeline Trigger",
 	"properties": {
 		"annotations": [],
-		"runtimeState": "Started",
+		"runtimeState": "Stopped",
 		"pipelines": [
 			{
 				"pipelineReference": {
@@ -18,15 +18,7 @@
 				"interval": 1,
 				"startTime": "2026-04-07T10:00:00",
 				"endTime": "2026-04-10T06:00:00",
-				"timeZone": "South Africa Standard Time",
-				"schedule": {
-					"minutes": [
-						0
-					],
-					"hours": [
-						2
-					]
-				}
+				"timeZone": "South Africa Standard Time"
 			}
 		}
 	}
