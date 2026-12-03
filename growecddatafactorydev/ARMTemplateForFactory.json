@@ -3249,14 +3249,7 @@
 					{
 						"name": "Training Event Attendance",
 						"type": "ExecutePipeline",
-						"dependsOn": [
-							{
-								"activity": "Set WatermarkDate",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
+						"dependsOn": [],
 						"policy": {
 							"secureInput": false
 						},
@@ -3364,23 +3357,6 @@
 							},
 							"waitOnCompletion": true,
 							"parameters": {}
-						}
-					},
-					{
-						"name": "Set WatermarkDate",
-						"type": "SetVariable",
-						"dependsOn": [],
-						"policy": {
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"variableName": "WatermarkDate",
-							"value": {
-								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-2),'yyyy-MM-dd HH:mm:ss'))",
-								"type": "Expression"
-							}
 						}
 					}
 				],
@@ -14210,7 +14186,7 @@
 						"timeZone": "South Africa Standard Time",
 						"schedule": {
 							"minutes": [
-								30
+								59
 							],
 							"hours": [
 								23
@@ -14222,28 +14198,6 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/pipelines/CRM Grow ECD Giraffe Integration')]"
 			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Grow ECD Master Pipeline Trigger')]",
-			"type": "Microsoft.DataFactory/factories/triggers",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"runtimeState": "Stopped",
-				"pipelines": [],
-				"type": "ScheduleTrigger",
-				"typeProperties": {
-					"recurrence": {
-						"frequency": "Day",
-						"interval": 1,
-						"startTime": "2026-04-07T10:00:00",
-						"endTime": "2026-04-10T06:00:00",
-						"timeZone": "South Africa Standard Time",
-						"schedule": {}
-					}
-				}
-			},
-			"dependsOn": []
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/GrowECD-IRR')]",

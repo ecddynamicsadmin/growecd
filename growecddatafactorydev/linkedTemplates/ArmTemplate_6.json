@@ -13,87 +13,6 @@
 	},
 	"resources": [
 		{
-			"name": "[concat(parameters('factoryName'), '/CRM App User Dataflow')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Parquet_app_users_All",
-								"type": "DatasetReference"
-							},
-							"name": "ParquetAppUser"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "CRM_Application_Users",
-								"type": "DatasetReference"
-							},
-							"name": "SinkAppUsers"
-						}
-					],
-					"transformations": [
-						{
-							"name": "Upsert"
-						},
-						{
-							"name": "DerivedColumns"
-						},
-						{
-							"name": "filterUpdatedOn"
-						}
-					],
-					"scriptLines": [
-						"parameters{",
-						"     WatermarkDate as string ('2026-11-30 16:45:28')",
-						"}",
-						"source(output(",
-						"          cog_firstname as string,",
-						"          cog_lastname as string,",
-						"          cog_userid as integer,",
-						"          cog_lastlogin as timestamp,",
-						"          cog_giraffeupdatedon as timestamp,",
-						"          overriddencreatedon as timestamp",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false,",
-						"     format: 'parquet') ~> ParquetAppUser",
-						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
-						"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname),",
-						"          cog_giraffeupdatedon = toString(toUTC(cog_giraffeupdatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\")) ~> DerivedColumns",
-						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
-						"Upsert sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     deletable:false,",
-						"     insertable:false,",
-						"     updateable:false,",
-						"     upsertable:true,",
-						"     alternateKeyName: 'cog_userid',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     saveOrder: 1,",
-						"     mapColumn(",
-						"          cog_firstname,",
-						"          cog_lastname,",
-						"          cog_userid,",
-						"          cog_lastlogin,",
-						"          cog_giraffeupdatedon,",
-						"          overriddencreatedon,",
-						"          cog_name",
-						"     ),",
-						"     partitionBy('roundRobin', 10)) ~> SinkAppUsers"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/CRM Centre Profiles Dataflow')]",
 			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
@@ -1976,6 +1895,29 @@
 						"          {tcbgrow_School@odata.bind}",
 						"     )) ~> sink1"
 					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/School Expenses')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "WranglingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"name": "p_schoolexpenses_s",
+							"script": "source(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: false,\n\tformat: 'parquet') ~> p_schoolexpenses_s",
+							"dataset": {
+								"referenceName": "p_schoolexpenses_s",
+								"type": "DatasetReference"
+							}
+						}
+					],
+					"script": "section Section1;\r\nshared p_schoolexpenses_s = let AdfDoc = AzureStorage.DataLakeContents(\"https://growecdstorage.dfs.core.windows.net/giraffe/parquet/p_schoolexpenses_s.parquet\"), Parquet = Parquet.Document(AdfDoc) in Parquet;\r\nshared UserQuery = let Source = #\"p_schoolexpenses_s\",\n  \n    #\"Selected Columns\" =  \n        Table.SelectColumns(Source,{  \n            \"amount_paid\",  \n            \"date_paid\",\n            \"fin_type\",  \n            \"recordid\",  \n            \"school_id\",\n            \"fin_code\",  \n            \"month\", \n            \"year\"\n        }),  \n  \n    // ✅ Add column WITHOUT declaring type  \n    #\"Added TranType\" =  \n        Table.AddColumn(  \n            #\"Selected Columns\",  \n            \"TranType\",  \n            each 301220002  \n        ),  \n  \n    // ✅ Set type in separate step (Spark safe)  \n    #\"Changed Type\" =  \n        Table.TransformColumnTypes(  \n            #\"Added TranType\",  \n            {{\"TranType\", Int64.Type}}  \n        ),  \n  \n    #\"Renamed Columns\" =  \n        Table.RenameColumns(#\"Changed Type\",{  \n            {\"amount_paid\", \"tcbgrow_amount\"},  \n            {\"date_paid\", \"tcbgrow_asofdate\"},\n            {\"fin_type\", \"tcbgrow_description\"},  \n            {\"fin_code\", \"tcbgrow_source\"},\n            {\"recordid\", \"tcbgrow_importexpenseid\"},  \n            {\"school_id\", \"tcbgrow_importschoolid\"},  \n            {\"month\", \"tcbgrow_month\"},  \n            {\"year\", \"tcbgrow_year\"},  \n            {\"TranType\", \"tcbgrow_transactiontype\"}  \n        }),\n  #\"Changed column type\" = Table.TransformColumnTypes(#\"Renamed Columns\", {{\"tcbgrow_year\", type text}}),\r\n  #\"Duplicated column\" = Table.DuplicateColumn(#\"Changed column type\", \"tcbgrow_asofdate\", \"tcbgrow_transactiondate\")  \n  \nin  \n    #\"Duplicated column\";\r\n",
+					"documentLocale": "en-us"
 				}
 			},
 			"dependsOn": []
