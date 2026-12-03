@@ -335,8 +335,6 @@
 			{
 				"name": "CRM Contacts Centre Profiles",
 				"type": "ExecuteDataFlow",
-				"state": "Inactive",
-				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Centre Profiles from Giraffe",
