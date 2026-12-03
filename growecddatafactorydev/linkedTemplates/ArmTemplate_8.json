@@ -2692,13 +2692,13 @@
 						"userProperties": [],
 						"typeProperties": {
 							"dataflow": {
-								"referenceName": "Delete CRM Centre Dataflow",
+								"referenceName": "Delete CRM Learner Data",
 								"type": "DataFlowReference",
 								"parameters": {},
 								"datasetParameters": {
-									"ParquetCentre": {},
-									"CRMCentres": {},
-									"DeleteCRMCentres": {}
+									"ParquetLearnerData": {},
+									"CRMLeanerData": {},
+									"DeleteLearnerData": {}
 								}
 							},
 							"staging": {},
