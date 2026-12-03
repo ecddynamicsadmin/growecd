@@ -307,7 +307,7 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_Centre_Profiles_Filtered')]",
+			"name": "[concat(parameters('factoryName'), '/Parquet_Centre_Profiles_All')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -870,7 +870,7 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_Training_Event_Attendance_Filtered')]",
+			"name": "[concat(parameters('factoryName'), '/Parquet_Training_Event_Attendance_All')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {

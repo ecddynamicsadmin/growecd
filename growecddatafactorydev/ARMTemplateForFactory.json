@@ -456,7 +456,7 @@
 								"parameters": {},
 								"datasetParameters": {
 									"ParquetAppUser": {},
-									"SinkRegions": {}
+									"SinkAppUsers": {}
 								}
 							},
 							"staging": {},
@@ -511,7 +511,7 @@
 							"source": {
 								"type": "MariaDBSource",
 								"query": {
-									"value": "SELECT\n    p.mobilenumber        AS mobilephone,\n    p.email               AS emailaddress1,\n    p.firstname           AS firstname,\n    p.lastname            AS lastname,\n    p.birthdate           AS birthdate,\n    p.gender              AS cog_gendercode,\n    p.race                AS cog_racecode,\n    p.race_text           AS cog_raceother,\n    p.city                AS address1_city,\n    p.physical_address    AS address1_line1,\n    p.countrycode         AS cog_countryid,\n    p.regioncode          AS cog_region,\n    p.profileid           AS cog_giraffeprofileid,\n    p.centreid            AS cog_centreid,\n    p.usertype            AS cog_rolecode,\n    p.start_date          AS cog_startdate,\n    p.child_protection    AS cog_childprotectionclearancecode,\n    p.employment_type     AS cog_employmenttypecode,\n    p.qualification       AS cog_highestqualificationcode,\n    p.work_hours_total    AS cog_workhourstotal,\n    p.updated_at          AS cog_giraffeupdatedon,\n    p.created_at          AS overriddencreatedon,\n    p.userid              AS cog_applicationuser\nFROM growecd.centre_profiles AS p\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = p.centreid\nWHERE p.updated_at >= '@{formatDateTime(pipeline().parameters.WatermarkDate, 'yyyy-MM-dd HH:mm:ss')}'\n  AND COALESCE(p.usertype, 0) <> 20\n  AND COALESCE(c.is_test, 0) <> 1",
+									"value": "SELECT\n    p.mobilenumber        AS mobilephone,\n    p.email               AS emailaddress1,\n    p.firstname           AS firstname,\n    p.lastname            AS lastname,\n    p.birthdate           AS birthdate,\n    p.gender              AS cog_gendercode,\n    p.race                AS cog_racecode,\n    p.race_text           AS cog_raceother,\n    p.city                AS address1_city,\n    p.physical_address    AS address1_line1,\n    p.countrycode         AS cog_countryid,\n    p.regioncode          AS cog_region,\n    p.profileid           AS cog_giraffeprofileid,\n    p.centreid            AS cog_centreid,\n    p.usertype            AS cog_rolecode,\n    p.start_date          AS cog_startdate,\n    p.child_protection    AS cog_childprotectionclearancecode,\n    p.employment_type     AS cog_employmenttypecode,\n    p.qualification       AS cog_highestqualificationcode,\n    p.work_hours_total    AS cog_workhourstotal,\n    p.updated_at          AS cog_giraffeupdatedon,\n    p.created_at          AS overriddencreatedon,\n    p.userid              AS cog_applicationuser\nFROM growecd.centre_profiles AS p\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = p.centreid\nWHERE COALESCE(p.usertype, 0) <> 20\n  AND COALESCE(c.is_test, 0) <> 1",
 									"type": "Expression"
 								}
 							},
@@ -821,7 +821,7 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -850,11 +850,17 @@
 							"dataflow": {
 								"referenceName": "CRM Centre Profiles Dataflow",
 								"type": "DataFlowReference",
-								"parameters": {},
+								"parameters": {
+									"WatermarkDate": {
+										"value": "'@{pipeline().parameters.WatermarkDate}'",
+										"type": "Expression"
+									}
+								},
 								"datasetParameters": {
 									"ParquetCentreProfiles": {},
 									"SinkContacts": {}
-								}
+								},
+								"linkedServiceParameters": {}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -871,7 +877,7 @@
 				"parameters": {
 					"WatermarkDate": {
 						"type": "string",
-						"defaultValue": "2026-04-05 16:45:28"
+						"defaultValue": "2026-11-30 16:45:28"
 					}
 				},
 				"folder": {
@@ -881,7 +887,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/Source_Centre_Profiles')]",
-				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_Filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_All')]",
 				"[concat(variables('factoryId'), '/dataflows/CRM Centre Profiles Dataflow')]",
 				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
 			]
@@ -1560,7 +1566,7 @@
 						"typeProperties": {
 							"variableName": "WatermarkDate",
 							"value": {
-								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-3),'yyyy-MM-dd HH:mm:ss'))",
+								"value": "@concat(formatDateTime(addDays(convertTimeZone(utcNow(),'UTC','South Africa Standard Time'),-365),'yyyy-MM-dd HH:mm:ss'))",
 								"type": "Expression"
 							}
 						}
@@ -2044,7 +2050,7 @@
 							"source": {
 								"type": "MariaDBSource",
 								"query": {
-									"value": "SELECT\n    a.attendanceid            AS cog_giraffeid,\n    a.eventid                 AS cog_trainingeventid,\n    a.updated_at              AS cog_giraffeupdatedon,\n    a.created_at              AS overriddencreatedon,\n    a.profileid               AS cog_contact,\n    a.centreid                AS cog_centreid,\n    a.userid                  AS cog_applicationuser,\n    a.attendeeid              AS cog_attendeeid,\n    a.centre_name             AS cog_centrename,\n    a.countrycode             AS cog_countryid,\n    a.regioncode              AS cog_region,\n    a.usertype                AS cog_usertype,\n    a.recorded_mobilenumber   AS cog_recordedmobilenumber,\n    a.recorded_email          AS cog_recordedemail,\n    a.status                  AS cog_attendancestatuscode,\n    a.absence_reason          AS cog_absencereason,\n    a.usertype                AS cog_roleateventcode\nFROM growecd.cms_event_attendance AS a\nINNER JOIN growecd.cms_events AS e\n        ON e.eventid = a.eventid\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = a.centreid\nWHERE LEFT(e.title, 18) = 'Accelerator_Module'\n  AND COALESCE(c.is_test, 0) <> 1\n  AND COALESCE(a.usertype, 0) <> 20\n  AND a.updated_at >= '@{formatDateTime(pipeline().parameters.WatermarkDate, 'yyyy-MM-dd HH:mm:ss')}'\n  AND a.updated_at <  CURDATE()",
+									"value": "SELECT\n    a.attendanceid            AS cog_giraffeid,\n    a.eventid                 AS cog_trainingeventid,\n    a.updated_at              AS cog_giraffeupdatedon,\n    a.created_at              AS overriddencreatedon,\n    a.profileid               AS cog_contact,\n    a.centreid                AS cog_centreid,\n    a.userid                  AS cog_applicationuser,\n    a.attendeeid              AS cog_attendeeid,\n    a.centre_name             AS cog_centrename,\n    a.countrycode             AS cog_countryid,\n    a.regioncode              AS cog_region,\n    a.usertype                AS cog_usertype,\n    a.recorded_mobilenumber   AS cog_recordedmobilenumber,\n    a.recorded_email          AS cog_recordedemail,\n    a.status                  AS cog_attendancestatuscode,\n    a.absence_reason          AS cog_absencereason,\n    a.usertype                AS cog_roleateventcode\nFROM growecd.cms_event_attendance AS a\nINNER JOIN growecd.cms_events AS e\n        ON e.eventid = a.eventid\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = a.centreid\nWHERE LEFT(e.title, 18) = 'Accelerator_Module'\n  AND COALESCE(c.is_test, 0) <> 1\n  AND COALESCE(a.usertype, 0) <> 20\n  AND a.updated_at <  CURDATE()",
 									"type": "Expression"
 								}
 							},
@@ -2282,7 +2288,7 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "Parquet_Training_Event_Attendance_Filtered",
+								"referenceName": "Parquet_Training_Event_Attendance_All",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -2311,11 +2317,17 @@
 							"dataflow": {
 								"referenceName": "CRM Training Event Attendance Dataflow",
 								"type": "DataFlowReference",
-								"parameters": {},
+								"parameters": {
+									"WatermarkDate": {
+										"value": "'@{pipeline().parameters.WatermarkDate}'",
+										"type": "Expression"
+									}
+								},
 								"datasetParameters": {
 									"ParquetTrainingEventAttendance": {},
 									"SinkTrainingEventAttendance": {}
-								}
+								},
+								"linkedServiceParameters": {}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -2342,7 +2354,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/Source_Training_Events_Attendance')]",
-				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_Filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_All')]",
 				"[concat(variables('factoryId'), '/dataflows/CRM Training Event Attendance Dataflow')]",
 				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
 			]
@@ -9072,7 +9084,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_Centre_Profiles_Filtered')]",
+			"name": "[concat(parameters('factoryName'), '/Parquet_Centre_Profiles_All')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -9645,7 +9657,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Parquet_Training_Event_Attendance_Filtered')]",
+			"name": "[concat(parameters('factoryName'), '/Parquet_Training_Event_Attendance_All')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -13863,7 +13875,7 @@
 								"referenceName": "CRM_Application_Users",
 								"type": "DatasetReference"
 							},
-							"name": "SinkRegions"
+							"name": "SinkAppUsers"
 						}
 					],
 					"transformations": [
@@ -13908,7 +13920,7 @@
 						"          overriddencreatedon,",
 						"          cog_name",
 						"     ),",
-						"     partitionBy('roundRobin', 10)) ~> SinkRegions"
+						"     partitionBy('roundRobin', 10)) ~> SinkAppUsers"
 					]
 				}
 			},
@@ -13927,7 +13939,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentreProfiles"
@@ -13948,9 +13960,15 @@
 						},
 						{
 							"name": "DerivedColumns"
+						},
+						{
+							"name": "filterUpdatedOn"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          mobilephone as string,",
 						"          emailaddress1 as string,",
@@ -13980,7 +13998,7 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetCentreProfiles",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 						"ParquetCentreProfiles derive({cog_CountryId@odata.bind} = iif(\r",
 						"    isNull(cog_countryid),\r",
 						"    toString(null()),\r",
@@ -14017,6 +14035,7 @@
 						"  left(trim(toString(cog_raceother)), 255)\r",
 						"),",
 						"          birthdate = toString(toDate(birthdate), 'yyyy-MM-dd')) ~> DerivedColumns",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -14057,7 +14076,7 @@
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_Filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_All')]",
 				"[concat(variables('factoryId'), '/datasets/CRM_Contacts')]"
 			]
 		},
@@ -14524,7 +14543,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Event_Attendance_Filtered",
+								"referenceName": "Parquet_Training_Event_Attendance_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEventAttendance"
@@ -14545,9 +14564,15 @@
 						},
 						{
 							"name": "DerivedColumns"
+						},
+						{
+							"name": "filterUpdatedOn"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          cog_giraffeid as long,",
 						"          cog_trainingeventid as long,",
@@ -14571,7 +14596,7 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 						"ParquetTrainingEventAttendance derive({cog_CountryId@odata.bind} = iif(\r",
 						"    isNull(cog_countryid),\r",
 						"    toString(null()),\r",
@@ -14589,6 +14614,7 @@
 						"          {cog_ApplicationUser@odata.bind} = iif(     isNull(cog_applicationuser),     toString(null()),     concat(\"/cog_applicationusers(cog_userid=\",toString(cog_applicationuser),\")\") ),",
 						"          overriddencreatedon = toString(toUTC(overriddencreatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\"),",
 						"          cog_giraffeupdatedon = toString(toUTC(cog_giraffeupdatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\")) ~> DerivedColumns",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -14622,7 +14648,7 @@
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_Filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_All')]",
 				"[concat(variables('factoryId'), '/datasets/CRM_Training_Event_Attendance')]"
 			]
 		},
@@ -17514,7 +17540,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentreProfiles"
@@ -17604,8 +17630,157 @@
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_Filtered')]",
+				"[concat(variables('factoryId'), '/datasets/Parquet_Centre_Profiles_All')]",
 				"[concat(variables('factoryId'), '/datasets/CRM_Contacts')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Delete Training Event Attendance",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Delete CRM Training Event Attendance",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ParquetTrainingEventAttendance": {},
+									"CRMTrainingEventAttendance": {},
+									"DeleteTrainingEventAttendance": {}
+								},
+								"linkedServiceParameters": {}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "GrowECD-IRR",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"folder": {
+					"name": "G2"
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/Delete CRM Training Event Attendance')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/GrowECD-IRR')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Training_Event_Attendance_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetTrainingEventAttendance"
+						},
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
+							},
+							"name": "CRMTrainingEventAttendance"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
+							},
+							"name": "DeleteTrainingEventAttendance"
+						}
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_giraffeid as long,",
+						"          cog_trainingeventid as long,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_contact as integer,",
+						"          cog_centreid as integer,",
+						"          cog_applicationuser as integer,",
+						"          cog_attendeeid as long,",
+						"          cog_centrename as string,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_usertype as byte,",
+						"          cog_recordedmobilenumber as string,",
+						"          cog_recordedemail as string,",
+						"          cog_attendancestatuscode as byte,",
+						"          cog_absencereason as string,",
+						"          cog_roleateventcode as byte",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_centreid as string,",
+						"          cog_contact as string,",
+						"          cog_giraffeid as integer,",
+						"          cog_trainingeventattendanceid as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_trainingeventattendance\">\\n          <attribute name=\"cog_trainingeventattendanceid\"/>\\n          <attribute name=\"cog_contact\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_trainingeventid\" descending=\"false\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <attribute name=\"cog_giraffeid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMTrainingEventAttendance",
+						"CRMTrainingEventAttendance, ParquetTrainingEventAttendance exists(CRMTrainingEventAttendance@cog_giraffeid == ParquetTrainingEventAttendance@cog_giraffeid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          cog_trainingeventattendanceid",
+						"     )) ~> DeleteTrainingEventAttendance"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/Parquet_Training_Event_Attendance_All')]",
+				"[concat(variables('factoryId'), '/datasets/CRM_Training_Event_Attendance')]"
 			]
 		}
 	]

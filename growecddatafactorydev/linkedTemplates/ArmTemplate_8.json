@@ -13,6 +13,168 @@
 	},
 	"resources": [
 		{
+			"name": "[concat(parameters('factoryName'), '/Age Groups')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "School Age Group from Maria",
+						"type": "Copy",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "MariaDBSource",
+								"query": {
+									"value": "SELECT * FROM vw_school_age_group WHERE updated_at >= '@{pipeline().parameters.WatermarkDate}' AND updated_at < CURDATE();",
+									"type": "Expression"
+								}
+							},
+							"sink": {
+								"type": "ParquetSink",
+								"storeSettings": {
+									"type": "AzureBlobFSWriteSettings"
+								},
+								"formatSettings": {
+									"type": "ParquetWriteSettings"
+								}
+							},
+							"enableStaging": false,
+							"translator": {
+								"type": "TabularTranslator",
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "MariaSchoolAgeGroup",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "p_schoolagegroup_s",
+								"type": "DatasetReference",
+								"parameters": {}
+							}
+						]
+					},
+					{
+						"name": "School Age Group Query",
+						"type": "ExecuteWranglingDataflow",
+						"dependsOn": [
+							{
+								"activity": "School Age Group from Maria",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "School Age Group",
+								"type": "DataFlowReference",
+								"datasetParameters": {
+									"p_schoolagegroup_s": {},
+									"UserQuerypschoolagegroupd": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"queries": [
+								{
+									"queryName": "UserQuery",
+									"dataflowSinks": [
+										{
+											"name": "UserQuerypschoolagegroupd",
+											"dataset": {
+												"referenceName": "p_schoolagegroup_d",
+												"type": "DatasetReference",
+												"parameters": {}
+											},
+											"script": "sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tinput(\n\t\ttcbgrow_appid as long,\n\t\ttcbgrow_agegroup as string,\n\t\ttcbgrow_fees as long,\n\t\ttcbgrow_school as long,\n\t\tupdated_at as timestamp\n\t),\n\tformat: 'parquet',\n\tpartitionFileNames:['p_schoolagegroup_d.parquet'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true,\n\tpartitionBy('hash', 1)) ~> UserQuerypschoolagegroupd"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"name": "Dataverse Age Group Update",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "School Age Group Query",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Age Groups Dataflow",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"parquetsource": {},
+									"sink1": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"WatermarkDate": {
+						"type": "string",
+						"defaultValue": "2010-01-07 16:45:28"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/CRM App Users')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -172,7 +334,7 @@
 								"parameters": {},
 								"datasetParameters": {
 									"ParquetAppUser": {},
-									"SinkRegions": {}
+									"SinkAppUsers": {}
 								}
 							},
 							"staging": {},
@@ -222,7 +384,7 @@
 							"source": {
 								"type": "MariaDBSource",
 								"query": {
-									"value": "SELECT\n    p.mobilenumber        AS mobilephone,\n    p.email               AS emailaddress1,\n    p.firstname           AS firstname,\n    p.lastname            AS lastname,\n    p.birthdate           AS birthdate,\n    p.gender              AS cog_gendercode,\n    p.race                AS cog_racecode,\n    p.race_text           AS cog_raceother,\n    p.city                AS address1_city,\n    p.physical_address    AS address1_line1,\n    p.countrycode         AS cog_countryid,\n    p.regioncode          AS cog_region,\n    p.profileid           AS cog_giraffeprofileid,\n    p.centreid            AS cog_centreid,\n    p.usertype            AS cog_rolecode,\n    p.start_date          AS cog_startdate,\n    p.child_protection    AS cog_childprotectionclearancecode,\n    p.employment_type     AS cog_employmenttypecode,\n    p.qualification       AS cog_highestqualificationcode,\n    p.work_hours_total    AS cog_workhourstotal,\n    p.updated_at          AS cog_giraffeupdatedon,\n    p.created_at          AS overriddencreatedon,\n    p.userid              AS cog_applicationuser\nFROM growecd.centre_profiles AS p\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = p.centreid\nWHERE p.updated_at >= '@{formatDateTime(pipeline().parameters.WatermarkDate, 'yyyy-MM-dd HH:mm:ss')}'\n  AND COALESCE(p.usertype, 0) <> 20\n  AND COALESCE(c.is_test, 0) <> 1",
+									"value": "SELECT\n    p.mobilenumber        AS mobilephone,\n    p.email               AS emailaddress1,\n    p.firstname           AS firstname,\n    p.lastname            AS lastname,\n    p.birthdate           AS birthdate,\n    p.gender              AS cog_gendercode,\n    p.race                AS cog_racecode,\n    p.race_text           AS cog_raceother,\n    p.city                AS address1_city,\n    p.physical_address    AS address1_line1,\n    p.countrycode         AS cog_countryid,\n    p.regioncode          AS cog_region,\n    p.profileid           AS cog_giraffeprofileid,\n    p.centreid            AS cog_centreid,\n    p.usertype            AS cog_rolecode,\n    p.start_date          AS cog_startdate,\n    p.child_protection    AS cog_childprotectionclearancecode,\n    p.employment_type     AS cog_employmenttypecode,\n    p.qualification       AS cog_highestqualificationcode,\n    p.work_hours_total    AS cog_workhourstotal,\n    p.updated_at          AS cog_giraffeupdatedon,\n    p.created_at          AS overriddencreatedon,\n    p.userid              AS cog_applicationuser\nFROM growecd.centre_profiles AS p\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = p.centreid\nWHERE COALESCE(p.usertype, 0) <> 20\n  AND COALESCE(c.is_test, 0) <> 1",
 									"type": "Expression"
 								}
 							},
@@ -532,7 +694,7 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -561,11 +723,17 @@
 							"dataflow": {
 								"referenceName": "CRM Centre Profiles Dataflow",
 								"type": "DataFlowReference",
-								"parameters": {},
+								"parameters": {
+									"WatermarkDate": {
+										"value": "'@{pipeline().parameters.WatermarkDate}'",
+										"type": "Expression"
+									}
+								},
 								"datasetParameters": {
 									"ParquetCentreProfiles": {},
 									"SinkContacts": {}
-								}
+								},
+								"linkedServiceParameters": {}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -582,7 +750,7 @@
 				"parameters": {
 					"WatermarkDate": {
 						"type": "string",
-						"defaultValue": "2026-04-05 16:45:28"
+						"defaultValue": "2026-11-30 16:45:28"
 					}
 				},
 				"folder": {
@@ -1455,7 +1623,7 @@
 							"source": {
 								"type": "MariaDBSource",
 								"query": {
-									"value": "SELECT\n    a.attendanceid            AS cog_giraffeid,\n    a.eventid                 AS cog_trainingeventid,\n    a.updated_at              AS cog_giraffeupdatedon,\n    a.created_at              AS overriddencreatedon,\n    a.profileid               AS cog_contact,\n    a.centreid                AS cog_centreid,\n    a.userid                  AS cog_applicationuser,\n    a.attendeeid              AS cog_attendeeid,\n    a.centre_name             AS cog_centrename,\n    a.countrycode             AS cog_countryid,\n    a.regioncode              AS cog_region,\n    a.usertype                AS cog_usertype,\n    a.recorded_mobilenumber   AS cog_recordedmobilenumber,\n    a.recorded_email          AS cog_recordedemail,\n    a.status                  AS cog_attendancestatuscode,\n    a.absence_reason          AS cog_absencereason,\n    a.usertype                AS cog_roleateventcode\nFROM growecd.cms_event_attendance AS a\nINNER JOIN growecd.cms_events AS e\n        ON e.eventid = a.eventid\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = a.centreid\nWHERE LEFT(e.title, 18) = 'Accelerator_Module'\n  AND COALESCE(c.is_test, 0) <> 1\n  AND COALESCE(a.usertype, 0) <> 20\n  AND a.updated_at >= '@{formatDateTime(pipeline().parameters.WatermarkDate, 'yyyy-MM-dd HH:mm:ss')}'\n  AND a.updated_at <  CURDATE()",
+									"value": "SELECT\n    a.attendanceid            AS cog_giraffeid,\n    a.eventid                 AS cog_trainingeventid,\n    a.updated_at              AS cog_giraffeupdatedon,\n    a.created_at              AS overriddencreatedon,\n    a.profileid               AS cog_contact,\n    a.centreid                AS cog_centreid,\n    a.userid                  AS cog_applicationuser,\n    a.attendeeid              AS cog_attendeeid,\n    a.centre_name             AS cog_centrename,\n    a.countrycode             AS cog_countryid,\n    a.regioncode              AS cog_region,\n    a.usertype                AS cog_usertype,\n    a.recorded_mobilenumber   AS cog_recordedmobilenumber,\n    a.recorded_email          AS cog_recordedemail,\n    a.status                  AS cog_attendancestatuscode,\n    a.absence_reason          AS cog_absencereason,\n    a.usertype                AS cog_roleateventcode\nFROM growecd.cms_event_attendance AS a\nINNER JOIN growecd.cms_events AS e\n        ON e.eventid = a.eventid\nLEFT JOIN growecd.centres AS c\n       ON c.centreid = a.centreid\nWHERE LEFT(e.title, 18) = 'Accelerator_Module'\n  AND COALESCE(c.is_test, 0) <> 1\n  AND COALESCE(a.usertype, 0) <> 20\n  AND a.updated_at <  CURDATE()",
 									"type": "Expression"
 								}
 							},
@@ -1693,7 +1861,7 @@
 						],
 						"outputs": [
 							{
-								"referenceName": "Parquet_Training_Event_Attendance_Filtered",
+								"referenceName": "Parquet_Training_Event_Attendance_All",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -1722,11 +1890,17 @@
 							"dataflow": {
 								"referenceName": "CRM Training Event Attendance Dataflow",
 								"type": "DataFlowReference",
-								"parameters": {},
+								"parameters": {
+									"WatermarkDate": {
+										"value": "'@{pipeline().parameters.WatermarkDate}'",
+										"type": "Expression"
+									}
+								},
 								"datasetParameters": {
 									"ParquetTrainingEventAttendance": {},
 									"SinkTrainingEventAttendance": {}
-								}
+								},
+								"linkedServiceParameters": {}
 							},
 							"staging": {},
 							"integrationRuntime": {
@@ -4038,737 +4212,6 @@
 					"WatermarkDate": {
 						"type": "string",
 						"defaultValue": "2026-03-12 16:45:28"
-					}
-				},
-				"annotations": []
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Schools')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Schools from Maria",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "MariaDBSource",
-								"query": {
-									"value": "SELECT * FROM crm.vw_schools_rpt_final_null_op WHERE updated_at >= '@{pipeline().parameters.WatermarkDate}' AND updated_at < CURDATE();",
-									"type": "Expression"
-								}
-							},
-							"sink": {
-								"type": "ParquetSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "ParquetWriteSettings"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"mappings": [
-									{
-										"source": {
-											"name": "id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "school_id",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "school_id",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "franchisee_id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "franchisee_id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "region_id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "region_id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "city_id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "city_id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "province_id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "province_id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "grow_id",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "grow_id",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "name",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "name",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "learner_capacity",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "learner_capacity",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "number_of_classrooms",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "number_of_classrooms",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "logo",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "logo",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "address",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "address",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "school_commencement_date",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "school_commencement_date",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "break_even_fee",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "break_even_fee",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "capacity",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "capacity",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "form_11",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "form_11",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "hr_email",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "hr_email",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "hr_staff_code",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "hr_staff_code",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "ecd_start_date",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "ecd_start_date",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "ecd_code",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "ecd_code",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "contract",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "contract",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "contract_start_date",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "contract_start_date",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "contract_end_date",
-											"type": "DateTime",
-											"physicalType": "Date"
-										},
-										"sink": {
-											"name": "contract_end_date",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "business_mentor_id",
-											"type": "UInt64",
-											"physicalType": "UInt64"
-										},
-										"sink": {
-											"name": "business_mentor_id",
-											"type": "UInt64",
-											"physicalType": "DECIMAL"
-										}
-									},
-									{
-										"source": {
-											"name": "education_mentor_id",
-											"type": "UInt64",
-											"physicalType": "UInt64"
-										},
-										"sink": {
-											"name": "education_mentor_id",
-											"type": "UInt64",
-											"physicalType": "DECIMAL"
-										}
-									},
-									{
-										"source": {
-											"name": "business_mentor_name",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "business_mentor_name",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "business_mentor_phone_number",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "business_mentor_phone_number",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "business_mentor_email",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "business_mentor_email",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "education_mentor_name",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "education_mentor_name",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "education_mentor_phone_number",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "education_mentor_phone_number",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "education_mentor_email",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "education_mentor_email",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "hourly_late_or_early_fee",
-											"type": "Int64",
-											"physicalType": "Int64"
-										},
-										"sink": {
-											"name": "hourly_late_or_early_fee",
-											"type": "Int64",
-											"physicalType": "INT_64"
-										}
-									},
-									{
-										"source": {
-											"name": "created_by",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "created_by",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "updated_by",
-											"type": "Int32",
-											"physicalType": "Int32"
-										},
-										"sink": {
-											"name": "updated_by",
-											"type": "Int32",
-											"physicalType": "INT_32"
-										}
-									},
-									{
-										"source": {
-											"name": "created_at",
-											"type": "DateTime",
-											"physicalType": "Timestamp"
-										},
-										"sink": {
-											"name": "created_at",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "updated_at",
-											"type": "DateTime",
-											"physicalType": "Timestamp"
-										},
-										"sink": {
-											"name": "updated_at",
-											"type": "DateTime",
-											"physicalType": "INT_96"
-										}
-									},
-									{
-										"source": {
-											"name": "school_status",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "school_status",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "inventory_group_id",
-											"type": "UInt64",
-											"physicalType": "UInt64"
-										},
-										"sink": {
-											"name": "inventory_group_id",
-											"type": "UInt64",
-											"physicalType": "DECIMAL"
-										}
-									},
-									{
-										"source": {
-											"name": "monthly_salaries",
-											"type": "Decimal",
-											"physicalType": "NewDecimal"
-										},
-										"sink": {
-											"name": "monthly_salaries",
-											"type": "Decimal",
-											"physicalType": "DECIMAL"
-										}
-									},
-									{
-										"source": {
-											"name": "is_learner_payment",
-											"type": "Boolean",
-											"physicalType": "Bool"
-										},
-										"sink": {
-											"name": "is_learner_payment",
-											"type": "Boolean",
-											"physicalType": "BOOLEAN"
-										}
-									},
-									{
-										"source": {
-											"name": "is_learner_attendance",
-											"type": "Boolean",
-											"physicalType": "Bool"
-										},
-										"sink": {
-											"name": "is_learner_attendance",
-											"type": "Boolean",
-											"physicalType": "BOOLEAN"
-										}
-									},
-									{
-										"source": {
-											"name": "is_learner_assessment",
-											"type": "Boolean",
-											"physicalType": "Bool"
-										},
-										"sink": {
-											"name": "is_learner_assessment",
-											"type": "Boolean",
-											"physicalType": "BOOLEAN"
-										}
-									},
-									{
-										"source": {
-											"name": "is_caregiver_access",
-											"type": "Boolean",
-											"physicalType": "Bool"
-										},
-										"sink": {
-											"name": "is_caregiver_access",
-											"type": "Boolean",
-											"physicalType": "BOOLEAN"
-										}
-									},
-									{
-										"source": {
-											"name": "segment",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "segment",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "agreement_type",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "agreement_type",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "program_status",
-											"type": "String",
-											"physicalType": "VarChar"
-										},
-										"sink": {
-											"name": "program_status",
-											"type": "String",
-											"physicalType": "UTF8"
-										}
-									},
-									{
-										"source": {
-											"name": "owner_id",
-											"type": "UInt32",
-											"physicalType": "UInt32"
-										},
-										"sink": {
-											"name": "owner_id",
-											"type": "UInt32",
-											"physicalType": "INT_64"
-										}
-									}
-								],
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "MariaSchoolUpdate",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "p_schools_s",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						]
-					},
-					{
-						"name": "Schools Query",
-						"type": "ExecuteWranglingDataflow",
-						"dependsOn": [
-							{
-								"activity": "Schools from Maria",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "School",
-								"type": "DataFlowReference",
-								"datasetParameters": {
-									"p_schools_s": {},
-									"UserQuerypschoolsupdated": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"queries": [
-								{
-									"queryName": "UserQuery",
-									"dataflowSinks": [
-										{
-											"name": "UserQuerypschoolsupdated",
-											"dataset": {
-												"referenceName": "p_schools_d",
-												"type": "DatasetReference",
-												"parameters": {}
-											},
-											"script": "sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tinput(\n\t\ttcbgrow_programmestatus as string,\n\t\ttcbgrow_breakeven as integer,\n\t\ttcbgrow_ecdowner as long,\n\t\ttcbgrow_paymenttype as string,\n\t\ttcbgrow_schoolsegment as string,\n\t\ttcbgrow_monthlysalaries as decimal(38,9),\n\t\ttcbgrow_schoolstatus as string,\n\t\tupdated_at as timestamp,\n\t\ttcbgrow_contractdate as timestamp,\n\t\ttcbgrow_ecdcode as string,\n\t\ttcbgrow_commencementdate as timestamp,\n\t\ttcbgrow_address as string,\n\t\ttcbgrow_numberofclassrooms as string,\n\t\ttcbgrow_name as string,\n\t\tcog_city as long,\n\t\tcog_region as long,\n\t\ttcbgrow_growid as string,\n\t\ttcbgrow_appid as long,\n\t\ttcbgrow_capacity as integer,\n\t\ttcbgrow_country as integer,\n\t\ttcbgrow_appaccountcreationdate as timestamp,\n\t\ttcbgrow_centrestartdate as timestamp\n\t),\n\tformat: 'parquet',\n\tpartitionFileNames:['p_schools_d.parquet'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true,\n\tpartitionBy('hash', 1)) ~> UserQuerypschoolsupdated"
-										}
-									]
-								}
-							]
-						}
-					},
-					{
-						"name": "Dataverse Schools",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "Schools Query",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Schools Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"parquetsource": {},
-									"source1": {},
-									"account": {},
-									"School": {},
-									"Partner": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"WatermarkDate": {
-						"type": "string",
-						"defaultValue": "2026-04-05 16:45:28"
 					}
 				},
 				"annotations": []

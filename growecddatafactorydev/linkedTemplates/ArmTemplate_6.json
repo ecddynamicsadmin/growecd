@@ -22,7 +22,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentreProfiles"
@@ -43,9 +43,15 @@
 						},
 						{
 							"name": "DerivedColumns"
+						},
+						{
+							"name": "filterUpdatedOn"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          mobilephone as string,",
 						"          emailaddress1 as string,",
@@ -75,7 +81,7 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetCentreProfiles",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 						"ParquetCentreProfiles derive({cog_CountryId@odata.bind} = iif(\r",
 						"    isNull(cog_countryid),\r",
 						"    toString(null()),\r",
@@ -112,6 +118,7 @@
 						"  left(trim(toString(cog_raceother)), 255)\r",
 						"),",
 						"          birthdate = toString(toDate(birthdate), 'yyyy-MM-dd')) ~> DerivedColumns",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",
@@ -603,7 +610,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Training_Event_Attendance_Filtered",
+								"referenceName": "Parquet_Training_Event_Attendance_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetTrainingEventAttendance"
@@ -624,9 +631,15 @@
 						},
 						{
 							"name": "DerivedColumns"
+						},
+						{
+							"name": "filterUpdatedOn"
 						}
 					],
 					"scriptLines": [
+						"parameters{",
+						"     WatermarkDate as string ('2026-11-30 16:45:28')",
+						"}",
 						"source(output(",
 						"          cog_giraffeid as long,",
 						"          cog_trainingeventid as long,",
@@ -650,7 +663,7 @@
 						"     validateSchema: false,",
 						"     ignoreNoFilesFound: false,",
 						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
-						"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+						"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 						"ParquetTrainingEventAttendance derive({cog_CountryId@odata.bind} = iif(\r",
 						"    isNull(cog_countryid),\r",
 						"    toString(null()),\r",
@@ -668,6 +681,7 @@
 						"          {cog_ApplicationUser@odata.bind} = iif(     isNull(cog_applicationuser),     toString(null()),     concat(\"/cog_applicationusers(cog_userid=\",toString(cog_applicationuser),\")\") ),",
 						"          overriddencreatedon = toString(toUTC(overriddencreatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\"),",
 						"          cog_giraffeupdatedon = toString(toUTC(cog_giraffeupdatedon, 'Africa/Johannesburg'), \"yyyy-MM-dd'T'HH:mm:ss'Z'\")) ~> DerivedColumns",
+						"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 						"Upsert sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     deletable:false,",

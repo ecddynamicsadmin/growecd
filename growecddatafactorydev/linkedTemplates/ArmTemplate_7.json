@@ -1482,7 +1482,7 @@
 					"sources": [
 						{
 							"dataset": {
-								"referenceName": "Parquet_Centre_Profiles_Filtered",
+								"referenceName": "Parquet_Centre_Profiles_All",
 								"type": "DatasetReference"
 							},
 							"name": "ParquetCentreProfiles"
@@ -1574,164 +1574,96 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Age Groups')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
+			"name": "[concat(parameters('factoryName'), '/Delete CRM Training Event Attendance')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"activities": [
-					{
-						"name": "School Age Group from Maria",
-						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Parquet_Training_Event_Attendance_All",
+								"type": "DatasetReference"
+							},
+							"name": "ParquetTrainingEventAttendance"
 						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "MariaDBSource",
-								"query": {
-									"value": "SELECT * FROM vw_school_age_group WHERE updated_at >= '@{pipeline().parameters.WatermarkDate}' AND updated_at < CURDATE();",
-									"type": "Expression"
-								}
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
 							},
-							"sink": {
-								"type": "ParquetSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "ParquetWriteSettings"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "MariaSchoolAgeGroup",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "p_schoolagegroup_s",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						]
-					},
-					{
-						"name": "School Age Group Query",
-						"type": "ExecuteWranglingDataflow",
-						"dependsOn": [
-							{
-								"activity": "School Age Group from Maria",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "School Age Group",
-								"type": "DataFlowReference",
-								"datasetParameters": {
-									"p_schoolagegroup_s": {},
-									"UserQuerypschoolagegroupd": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"queries": [
-								{
-									"queryName": "UserQuery",
-									"dataflowSinks": [
-										{
-											"name": "UserQuerypschoolagegroupd",
-											"dataset": {
-												"referenceName": "p_schoolagegroup_d",
-												"type": "DatasetReference",
-												"parameters": {}
-											},
-											"script": "sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tinput(\n\t\ttcbgrow_appid as long,\n\t\ttcbgrow_agegroup as string,\n\t\ttcbgrow_fees as long,\n\t\ttcbgrow_school as long,\n\t\tupdated_at as timestamp\n\t),\n\tformat: 'parquet',\n\tpartitionFileNames:['p_schoolagegroup_d.parquet'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true,\n\tpartitionBy('hash', 1)) ~> UserQuerypschoolagegroupd"
-										}
-									]
-								}
-							]
+							"name": "CRMTrainingEventAttendance"
 						}
-					},
-					{
-						"name": "Dataverse Age Group Update",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "School Age Group Query",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "Age Groups Dataflow",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"parquetsource": {},
-									"sink1": {}
-								}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "CRM_Training_Event_Attendance",
+								"type": "DatasetReference"
 							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
+							"name": "DeleteTrainingEventAttendance"
 						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"parameters": {
-					"WatermarkDate": {
-						"type": "string",
-						"defaultValue": "2010-01-07 16:45:28"
-					}
-				},
-				"annotations": []
+					],
+					"transformations": [
+						{
+							"name": "DoesntExistinParquet"
+						},
+						{
+							"name": "Delete"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          cog_giraffeid as long,",
+						"          cog_trainingeventid as long,",
+						"          cog_giraffeupdatedon as timestamp,",
+						"          overriddencreatedon as timestamp,",
+						"          cog_contact as integer,",
+						"          cog_centreid as integer,",
+						"          cog_applicationuser as integer,",
+						"          cog_attendeeid as long,",
+						"          cog_centrename as string,",
+						"          cog_countryid as string,",
+						"          cog_region as string,",
+						"          cog_usertype as byte,",
+						"          cog_recordedmobilenumber as string,",
+						"          cog_recordedemail as string,",
+						"          cog_attendancestatuscode as byte,",
+						"          cog_absencereason as string,",
+						"          cog_roleateventcode as byte",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> ParquetTrainingEventAttendance",
+						"source(output(",
+						"          {@odata.etag} as string,",
+						"          cog_centreid as string,",
+						"          cog_contact as string,",
+						"          cog_giraffeid as integer,",
+						"          cog_trainingeventattendanceid as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     query: '<fetch>\\n     <entity name=\"cog_trainingeventattendance\">\\n          <attribute name=\"cog_trainingeventattendanceid\"/>\\n          <attribute name=\"cog_contact\"/>\\n          <attribute name=\"cog_centreid\"/>\\n          <order attribute=\"cog_trainingeventid\" descending=\"false\"/>\\n          <order attribute=\"cog_centreid\" descending=\"false\"/>\\n          <attribute name=\"cog_giraffeid\"/>\\n          <filter type=\"and\">\\n               <condition attribute=\"cog_giraffeid\" operator=\"not-null\"/>\\n          </filter>\\n     </entity>\\n</fetch>') ~> CRMTrainingEventAttendance",
+						"CRMTrainingEventAttendance, ParquetTrainingEventAttendance exists(CRMTrainingEventAttendance@cog_giraffeid == ParquetTrainingEventAttendance@cog_giraffeid,",
+						"     negate:true,",
+						"     broadcast: 'auto')~> DoesntExistinParquet",
+						"DoesntExistinParquet alterRow(deleteIf(true())) ~> Delete",
+						"Delete sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          cog_trainingeventattendanceid",
+						"     )) ~> DeleteTrainingEventAttendance"
+					]
+				}
 			},
 			"dependsOn": []
 		}
