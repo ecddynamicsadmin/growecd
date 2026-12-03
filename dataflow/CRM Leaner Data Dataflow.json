@@ -62,7 +62,8 @@
 				"          cog_learners6to9,",
 				"          cog_learners9plus,",
 				"          cog_learnerstotal,",
-				"          {cog_CentreId@odata.bind}",
+				"          {cog_CentreId@odata.bind},",
+				"          cog_centreid",
 				"     ),",
 				"     partitionBy('roundRobin', 10)) ~> SinkLearnerData"
 			]
