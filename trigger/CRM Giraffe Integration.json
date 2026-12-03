@@ -17,7 +17,15 @@
 				"frequency": "Day",
 				"interval": 1,
 				"startTime": "2026-12-04T23:30:00",
-				"timeZone": "South Africa Standard Time"
+				"timeZone": "South Africa Standard Time",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						23
+					]
+				}
 			}
 		}
 	}
