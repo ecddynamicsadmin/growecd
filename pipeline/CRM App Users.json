@@ -37,24 +37,24 @@
 						"mappings": [
 							{
 								"source": {
-									"name": "firstname",
+									"name": "cog_firstname",
 									"type": "String",
 									"physicalType": "VarChar"
 								},
 								"sink": {
-									"name": "firstname",
+									"name": "cog_firstname",
 									"type": "String",
 									"physicalType": "UTF8"
 								}
 							},
 							{
 								"source": {
-									"name": "lastname",
+									"name": "cog_lastname",
 									"type": "String",
 									"physicalType": "VarChar"
 								},
 								"sink": {
-									"name": "lastname",
+									"name": "cog_lastname",
 									"type": "String",
 									"physicalType": "UTF8"
 								}
