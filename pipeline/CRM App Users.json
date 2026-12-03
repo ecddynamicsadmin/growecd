@@ -18,7 +18,7 @@
 					"source": {
 						"type": "MariaDBSource",
 						"query": {
-							"value": "SELECT\n    firstname                   AS cog_firstname,\n    lastname                    AS cog_lastname,\n    userid                      AS cog_userid,\n    last_login                  AS cog_lastlogin,\n    updated_at                  AS cog_giraffeupdatedon,\n    created_at                  AS overriddencreatedon\n\nFROM growecd.app_users\nWHERE updated_at < CURDATE()\n",
+							"value": "SELECT\n    firstname                   AS cog_firstname,\n    lastname                    AS cog_lastname,\n    userid                      AS cog_userid,\n    last_login                  AS cog_lastlogin,\n    updated_at                  AS cog_giraffeupdatedon,\n    created_at                  AS overriddencreatedon\nFROM growecd.app_users\nWHERE updated_at < CURDATE()\n",
 							"type": "Expression"
 						}
 					},
@@ -131,6 +131,8 @@
 			{
 				"name": "CRM App Users",
 				"type": "ExecuteDataFlow",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "App Users from Giraffe",
