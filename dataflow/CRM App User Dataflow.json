@@ -27,9 +27,15 @@
 				},
 				{
 					"name": "DerivedColumns"
+				},
+				{
+					"name": "filterUpdatedOn"
 				}
 			],
 			"scriptLines": [
+				"parameters{",
+				"     WatermarkDate as string ('2026-04-05 16:45:28')",
+				"}",
 				"source(output(",
 				"          cog_firstname as string,",
 				"          cog_lastname as string,",
@@ -42,8 +48,9 @@
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> ParquetAppUser",
-				"DerivedColumns alterRow(upsertIf(true())) ~> Upsert",
+				"filterUpdatedOn alterRow(upsertIf(true())) ~> Upsert",
 				"ParquetAppUser derive(cog_name = concat(cog_firstname,\" \",cog_lastname)) ~> DerivedColumns",
+				"DerivedColumns filter(cog_giraffeupdatedon >= $WatermarkDate) ~> filterUpdatedOn",
 				"Upsert sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     deletable:false,",

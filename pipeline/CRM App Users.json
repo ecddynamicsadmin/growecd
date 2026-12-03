@@ -150,7 +150,13 @@
 				"typeProperties": {
 					"dataflow": {
 						"referenceName": "CRM App User Dataflow",
-						"type": "DataFlowReference"
+						"type": "DataFlowReference",
+						"parameters": {
+							"WatermarkDate": {
+								"value": "'@{pipeline().parameters.WatermarkDate}'",
+								"type": "Expression"
+							}
+						}
 					},
 					"integrationRuntime": {
 						"referenceName": "GrowECD-IRR",
